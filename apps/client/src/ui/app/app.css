@@ -131,3 +131,11 @@ html.app-ui .panel { border-radius: 22px; }
 .app-home .preview .preview-name { display: none; }
 .app-home > .app-profile { color: #fff; }
 .app-sheet .app-row:disabled { opacity: 0.5; }
+
+/* at the okey/tavla table the board owns the corners: no profile card, the menu tucks in at the left edge */
+html.app-ui .kahve.seated .app-hud > .app-profile { display: none; }
+html.app-ui .kahve.seated .app-hud > .app-corner { top: 50%; right: auto; left: var(--sl); transform: translateY(-50%); }
+html.app-ui .kahve.seated .app-hud > .app-corner .app-btn.icon { width: 44px; height: 44px; }
+.app-sheet { background: rgba(255, 246, 246, 0.95); }
+.app-sheet .body { overflow-x: hidden; }
+.app-sheet .body .panel { margin: 0 !important; min-width: 0 !important; box-sizing: border-box; }

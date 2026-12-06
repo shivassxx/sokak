@@ -12,6 +12,7 @@ Every third-party asset (models, textures, sounds, fonts) must be listed here.
 | impact.ogg → thud.ogg (Starter Kit Racing) | Kenney | https://github.com/KenneyNL/Starter-Kit-Racing | CC0 1.0 | 2026-10-06 | Pebble landing | renamed, played pitched up |
 | characterMedium rigged mesh ("Male", Animated Characters) — via `pmndrs/market-assets` (`files/models/male/model.gltf`, info.json: creator kenney, license CC0) | Kenney | https://github.com/pmndrs/market-assets (original: https://kenney.nl/assets/animated-characters-1) | CC0 1.0 | 2026-10-06 | Every character (players, bots, çaycı, regulars) — `apps/client/public/models/character.glb` | Draco decoded, vertex colors and the embedded skin texture removed (skins are painted per look at runtime by `skinPainter.ts`); no animations in the file — posed procedurally |
 | Baloo 2 (weights 600, 800) via `@fontsource/baloo-2` | Ek Type | https://fonts.google.com/specimen/Baloo+2 | SIL Open Font License 1.1 | 2026-10-06 | UI font (self-hosted, Turkish glyphs) | none |
+| Fredoka (weights 500, 600, 700) via `@fontsource/fredoka` | Milena Brandão, Hafontia | https://fonts.google.com/specimen/Fredoka | SIL Open Font License 1.1 | 2026-12-07 | iOS app UI font (self-hosted, Turkish glyphs) | none |
 
 Everything else is generated in code by this project:
 

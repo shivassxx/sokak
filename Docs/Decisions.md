@@ -282,3 +282,9 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 - Capacitor 8 with Swift Package Manager (no CocoaPods); the web build is not committed, CI runs `cap sync ios`.
 - Signing: automatic with the App Store Connect API key (`-allowProvisioningUpdates`), no certificates stored in the repo. Build number = workflow run number.
 - The workflow runs only on manual start, so pushes without secrets do not fail.
+
+## 2026-12-07 — iOS app UI
+- New UI style "Gün Batımı Sahil" (user's pick of 8): Fredoka, frosted glass, peach-pink-purple; only inside the iOS app (`capacitor:` or `?app=1`), the web keeps the old UI (the user will not use the web).
+- Fewest buttons: home = profile, money, settings, Oyna, Özel masa; in game = profile, menu, emote, (mic), one context button. Everything else opens in glass bottom sheets.
+- Sheets launch the existing panels (missions, achievements, wardrobe, friends, tournament, tables) instead of re-implementing them as tabs: same behaviour as the web, less code. (Agent's call.)
+- The app keeps the nickname in `localStorage` (the web keeps it per tab).

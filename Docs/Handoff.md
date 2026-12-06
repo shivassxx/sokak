@@ -35,7 +35,8 @@ Three.js stays (Unity WebGL/Swift considered and dropped: no Mac, long, nothing 
 1. quaternius.com, itch.io, OpenGameArt, Poly Pizza, Sketchfab, Poly Haven are **blocked from the cloud container** (only GitHub raw/API works). The user downloads the packs and puts them in `assets/gelen/quaternius-men/`, `quaternius-women/`, `quaternius-city/` (with licence files; glTF preferred). Not downloaded yet.
 2. After they arrive: check licence, rig and animations, find a sitting pose (else Mixamo clips retargeted; the user must download Mixamo clips himself, login needed), pick 6–8 looks, load them with `AnimationMixer`, screenshot.
 3. Then: low-poly mobile world, new mobile UI (big touch targets, safe areas), App Store texts. **Done 2026-12-07:** Capacitor 8 shell in `apps/client/ios` and `.github/workflows/ios-testflight.yml` (setup in `Docs/iOS_Build.md`; waits for the user's secrets).
-4. Open web items: parked cars, pigeons and some facades still look toy-like; the realistic web look is not planned further.
+4. **Done 2026-12-07:** the new iOS app UI ("Gün Batımı Sahil": `ui/app/*`, app only; see SessionLog). Next for the app: low-poly mobile world and characters once the packs arrive, App Store texts, a real VDS for `VITE_SERVER_URL`.
+5. Open web items: parked cars, pigeons and some facades still look toy-like; the realistic web look is not planned further.
 
 ## Handy facts
 - Asset packing tools lived in `/tmp` (lost when the container was reset): a gltf-transform script that removes Draco, simplifies with meshoptimizer, converts textures to WebP and meshopt-compresses (`pack-props.mjs`). Recreate it if needed (`@gltf-transform/*`, `meshoptimizer@0.22`, `sharp`, `draco3d`).
