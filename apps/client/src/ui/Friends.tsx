@@ -193,12 +193,26 @@ export function FriendsHud({
   room,
   players,
   me,
+  bare,
+  open: openIn,
+  onOpenChange,
+  onBadge,
 }: {
   room: Room;
   players: Record<string, KPlayerView>;
   me: string;
+  bare?: boolean;
+  open?: boolean;
+  onOpenChange?: (o: boolean) => void;
+  onBadge?: (asks: number) => void;
 }) {
-  const [open, setOpen] = useState(false);
+  const [openOwn, setOpenOwn] = useState(false);
+  const open = openIn ?? openOwn;
+  const setOpen = (f: boolean | ((o: boolean) => boolean)) => {
+    const n = typeof f === "function" ? f(open) : f;
+    setOpenOwn(n);
+    onOpenChange?.(n);
+  };
   const [asks, setAsks] = useState<FriendReqMsg[]>([]);
   useEffect(() => {
     const off = room.onMessage(KMSG.friendReq, (m: FriendReqMsg) =>
@@ -211,16 +225,21 @@ export function FriendsHud({
     };
   }, [room]);
   const ask = asks[0];
+  useEffect(() => {
+    onBadge?.(asks.length);
+  }, [asks.length]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <button
-        className="btn small"
-        title="Arkadaşlar"
-        onClick={() => setOpen((o) => !o)}
-      >
-        👥<span className="lbl"> Arkadaşlar</span>
-        {asks.length > 0 && <b className="count"> {asks.length}</b>}
-      </button>
+      {!bare && (
+        <button
+          className="btn small"
+          title="Arkadaşlar"
+          onClick={() => setOpen((o) => !o)}
+        >
+          👥<span className="lbl"> Arkadaşlar</span>
+          {asks.length > 0 && <b className="count"> {asks.length}</b>}
+        </button>
+      )}
       {ask &&
         players[ask.from] &&
         createPortal(

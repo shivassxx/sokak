@@ -95,8 +95,14 @@ export function AchievementCard({ def, reward }: { def: AchievementDef; reward: 
  * In-game part: the HUD button (with the earned count), the unlock toasts with a chime,
  * and the panel. Listens to the room's ACH_MSG itself.
  */
-export function AchievementsHud({ room }: { room: Room }) {
-  const [open, setOpen] = useState(false);
+export function AchievementsHud({ room, bare, open: openIn, onOpenChange, onBadge }: { room: Room; bare?: boolean; open?: boolean; onOpenChange?: (o: boolean) => void; onBadge?: (earned: number) => void }) {
+  const [openOwn, setOpenOwn] = useState(false);
+  const open = openIn ?? openOwn;
+  const setOpen = (f: boolean | ((o: boolean) => boolean)) => {
+    const n = typeof f === "function" ? f(open) : f;
+    setOpenOwn(n);
+    onOpenChange?.(n);
+  };
   const [state, setState] = useState<AchState | null>(null);
   const [queue, setQueue] = useState<AchUnlockMsg[]>([]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -123,17 +129,22 @@ export function AchievementsHud({ room }: { room: Room }) {
   }, [head]);
   const def = head ? achievementById(head.id) : undefined;
   const earned = state ? state.got.filter((id) => achievementById(id)).length : null;
+  useEffect(() => {
+    if (earned !== null) onBadge?.(earned);
+  }, [earned]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
-      <button className="btn small" title="Başarımlar" onClick={() => setOpen((o) => !o)}>
-        🏅<span className="lbl"> Başarımlar</span>
-        {earned !== null && (
-          <b className="count">
-            {' '}
-            {earned}/{ACHIEVEMENTS.length}
-          </b>
-        )}
-      </button>
+      {!bare && (
+        <button className="btn small" title="Başarımlar" onClick={() => setOpen((o) => !o)}>
+          🏅<span className="lbl"> Başarımlar</span>
+          {earned !== null && (
+            <b className="count">
+              {' '}
+              {earned}/{ACHIEVEMENTS.length}
+            </b>
+          )}
+        </button>
+      )}
       {def && head && <AchievementCard key={head.id} def={def} reward={head.reward} />}
       {open && <AchievementsPanel state={state} onClose={() => setOpen(false)} />}
     </>

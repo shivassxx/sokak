@@ -47,7 +47,7 @@ function FpsCounter() {
   );
 }
 
-function SettingsPanel({ inGame, onClose }: { inGame: boolean; onClose: () => void }) {
+export function SettingsPanel({ inGame, onClose }: { inGame: boolean; onClose: () => void }) {
   const { setting, showFps } = useQuality();
   const [vol, setVol] = useState(getVolume);
   return (

@@ -144,8 +144,14 @@ export function TourPanel({ room, view, me, money, onClose }: { room: Room; view
 }
 
 /** In-game: the HUD button (with the number of entrants while it is open) and the panel. */
-export function TourHud({ room, json, me, money }: { room: Room; json: string; me: string; money: number }) {
-  const [open, setOpen] = useState(false);
+export function TourHud({ room, json, me, money, bare, open: openIn, onOpenChange }: { room: Room; json: string; me: string; money: number; bare?: boolean; open?: boolean; onOpenChange?: (o: boolean) => void }) {
+  const [openOwn, setOpenOwn] = useState(false);
+  const open = openIn ?? openOwn;
+  const setOpen = (f: boolean | ((o: boolean) => boolean)) => {
+    const n = typeof f === "function" ? f(open) : f;
+    setOpenOwn(n);
+    onOpenChange?.(n);
+  };
   let v: TourView | null = null;
   try {
     v = json ? (JSON.parse(json) as TourView) : null;
@@ -155,15 +161,17 @@ export function TourHud({ room, json, me, money }: { room: Room; json: string; m
   const live = v && (v.phase === 'open' || v.phase === 'semis' || v.phase === 'final');
   return (
     <>
-      <button className={`btn small ${live ? 'glow' : ''}`} title="Turnuva" onClick={() => setOpen((o) => !o)}>
-        🎯<span className="lbl"> Turnuva</span>
-        {v?.phase === 'open' && (
-          <b className="count">
-            {' '}
-            {v.entrants.length}/{TOUR_SIZE}
-          </b>
-        )}
-      </button>
+      {!bare && (
+        <button className={`btn small ${live ? 'glow' : ''}`} title="Turnuva" onClick={() => setOpen((o) => !o)}>
+          🎯<span className="lbl"> Turnuva</span>
+          {v?.phase === 'open' && (
+            <b className="count">
+              {' '}
+              {v.entrants.length}/{TOUR_SIZE}
+            </b>
+          )}
+        </button>
+      )}
       {open && <TourPanel room={room} view={v} me={me} money={money} onClose={() => setOpen(false)} />}
     </>
   );
