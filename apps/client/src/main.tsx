@@ -7,6 +7,13 @@ import '@fontsource/baloo-2/latin-ext-600.css';
 import '@fontsource/baloo-2/latin-800.css';
 import '@fontsource/baloo-2/latin-ext-800.css';
 import './styles.css';
+import { APP_UI } from './ui/app/mode';
+
+// iOS app UI: its own stylesheet and font, never part of the web download
+if (APP_UI) {
+  document.documentElement.classList.add('app-ui');
+  void import('./ui/app/app.css');
+}
 
 // staff panel: its own lazy chunk, never part of the lobby download
 const AdminPanel = lazy(() => import('./ui/admin/AdminPanel').then((m) => ({ default: m.AdminPanel })));

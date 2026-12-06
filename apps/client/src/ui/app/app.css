@@ -1,0 +1,127 @@
+/* iOS app UI "Gün Batımı Sahil" (Docs/superpowers/specs/2026-12-07-ios-app-ui-design.md).
+   Loaded only when isAppUi(); everything is scoped under html.app-ui. */
+@import '@fontsource/fredoka/latin-500.css';
+@import '@fontsource/fredoka/latin-ext-500.css';
+@import '@fontsource/fredoka/latin-600.css';
+@import '@fontsource/fredoka/latin-ext-600.css';
+@import '@fontsource/fredoka/latin-700.css';
+@import '@fontsource/fredoka/latin-ext-700.css';
+
+html.app-ui {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-weight: 500;
+  --app-rose: #b4436c;
+  --app-ink: #4a2340;
+  --app-glass: rgba(255, 255, 255, 0.28);
+  --app-glass-strong: rgba(74, 35, 64, 0.55);
+  --app-line: rgba(255, 255, 255, 0.7);
+  --app-shadow: 0 10px 30px rgba(74, 35, 64, 0.35);
+  --app-sky: linear-gradient(#ffb48a 0%, #ff7f9c 45%, #7b5fc4 100%);
+  --sl: max(18px, env(safe-area-inset-left));
+  --sr: max(18px, env(safe-area-inset-right));
+  --st: max(12px, env(safe-area-inset-top));
+  --sb: max(14px, env(safe-area-inset-bottom));
+}
+html.app-ui body,
+html.app-ui button,
+html.app-ui input { font-family: 'Fredoka', system-ui, sans-serif; }
+html.app-ui body { background: #7b5fc4; color: var(--app-ink); }
+html.app-ui kbd { display: none; }
+
+/* ------------------------------------------------------------ building blocks */
+.app-glass { background: var(--app-glass); border: 1.5px solid var(--app-line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; }
+.app-btn { border: 1.5px solid var(--app-line); background: var(--app-glass); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; font-weight: 600; font-size: 17px; border-radius: 999px; min-height: 44px; padding: 0 18px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: transform 0.08s, background 0.15s; }
+.app-btn:active { transform: scale(0.95); }
+.app-btn.icon { width: 50px; height: 50px; padding: 0; }
+.app-btn.solid { background: #fff; border: none; color: var(--app-rose); font-weight: 700; box-shadow: var(--app-shadow); }
+.app-btn:disabled { opacity: 0.55; }
+.app-btn svg { width: 24px; height: 24px; flex: none; }
+.app-badge { position: absolute; top: -4px; right: -4px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--app-rose); color: #fff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; padding: 0 5px; border: 2px solid #fff; }
+
+/* profile card + money pill */
+.app-profile { position: absolute; top: var(--st); left: var(--sl); z-index: 6; height: 50px; border-radius: 25px; padding: 0 16px 0 5px; display: flex; align-items: center; gap: 10px; }
+.app-profile .lv { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: var(--app-rose); font-weight: 700; font-size: 18px; display: flex; align-items: center; justify-content: center; flex: none; }
+.app-profile .who { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.05; text-align: left; }
+.app-profile .who b { font-size: 16px; font-weight: 600; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.app-profile .who small { font-size: 12px; font-weight: 500; opacity: 0.92; }
+.app-profile .cash { font-size: 20px; font-weight: 600; }
+.app-money { position: absolute; top: calc(var(--st) + 4px); left: 50%; transform: translateX(-50%); z-index: 6; height: 42px; border-radius: 21px; display: flex; align-items: center; gap: 8px; padding: 0 4px 0 6px; font-size: 20px; font-weight: 600; }
+.app-money .coin { width: 28px; height: 28px; border-radius: 50%; background: #ffd56b; color: #b9802a; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center; }
+.app-money .plus { width: 34px; height: 34px; min-height: 0; border-radius: 50%; border: none; background: #fff; color: var(--app-rose); display: flex; align-items: center; justify-content: center; padding: 0; }
+.app-corner { position: absolute; top: var(--st); right: var(--sr); z-index: 6; display: flex; gap: 10px; }
+
+/* ------------------------------------------------------------ home */
+.app-home { position: fixed; inset: 0; background: var(--app-sky); overflow: hidden; color: #fff; }
+.app-home .scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.app-home .preview { position: absolute; left: max(4vw, var(--sl)); bottom: 0; width: min(34vw, 300px); height: 82vh; }
+.app-home .preview canvas { width: 100%; height: 100%; display: block; }
+.app-home .title { position: absolute; left: 0; right: 0; top: 22vh; display: flex; flex-direction: column; align-items: center; gap: 2px; pointer-events: none; }
+.app-home .title h1 { margin: 0; font-size: clamp(44px, 9vw, 68px); font-weight: 700; letter-spacing: 1px; line-height: 1; text-shadow: 0 4px 18px rgba(74, 35, 64, 0.35); }
+.app-home .title p { margin: 0; font-size: 18px; font-weight: 500; opacity: 0.95; }
+.app-home .cta { position: absolute; left: 0; right: 0; bottom: var(--sb); display: flex; justify-content: center; align-items: center; gap: 14px; }
+.app-home .play { width: 240px; height: 70px; font-size: 32px; }
+.app-home .err { position: absolute; left: 50%; bottom: calc(var(--sb) + 86px); transform: translateX(-50%); background: var(--app-glass-strong); color: #fff; padding: 8px 16px; border-radius: 16px; font-weight: 500; max-width: 80vw; text-align: center; }
+.app-home .invite-note { font-size: 16px; font-weight: 600; }
+
+/* ------------------------------------------------------------ sheet */
+.app-sheet-back { position: fixed; inset: 0; z-index: 40; background: rgba(30, 16, 36, 0.35); display: flex; align-items: flex-end; justify-content: center; animation: app-fade 0.18s ease-out; }
+.app-sheet { width: min(640px, calc(100vw - var(--sl) - var(--sr))); max-height: calc(100vh - var(--st) - 8px); display: flex; flex-direction: column; background: rgba(255, 246, 246, 0.86); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border-radius: 26px 26px 0 0; box-shadow: var(--app-shadow); color: var(--app-ink); padding: 10px 18px var(--sb); box-sizing: border-box; animation: app-up 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.app-sheet .grip { width: 44px; height: 5px; border-radius: 3px; background: rgba(74, 35, 64, 0.25); margin: 0 auto 8px; }
+.app-sheet .head { display: flex; align-items: center; gap: 10px; }
+.app-sheet .head h2 { margin: 0; font-size: 22px; font-weight: 700; flex: 1; }
+.app-sheet .head .sub { font-size: 14px; font-weight: 500; opacity: 0.75; }
+.app-sheet .close { width: 40px; height: 40px; min-height: 0; border-radius: 50%; border: none; background: rgba(74, 35, 64, 0.08); color: var(--app-ink); display: flex; align-items: center; justify-content: center; padding: 0; }
+.app-sheet .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 8px 0 4px; scrollbar-width: none; }
+.app-sheet .tabs button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; border: none; background: rgba(74, 35, 64, 0.08); color: var(--app-ink); font-weight: 600; font-size: 15px; position: relative; }
+.app-sheet .tabs button[aria-selected='true'] { background: var(--app-rose); color: #fff; }
+.app-sheet .body { overflow-y: auto; padding-top: 8px; -webkit-overflow-scrolling: touch; }
+.app-list { display: flex; flex-direction: column; gap: 8px; }
+.app-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 16px; border: none; background: #fff; color: var(--app-ink); font-size: 17px; font-weight: 600; text-align: left; box-shadow: 0 2px 8px rgba(74, 35, 64, 0.08); width: 100%; }
+.app-row svg { width: 24px; height: 24px; color: var(--app-rose); flex: none; }
+.app-row .grow { flex: 1; }
+.app-row small { font-size: 13px; font-weight: 500; opacity: 0.7; }
+.app-row.on { background: var(--app-rose); color: #fff; }
+.app-row.on svg { color: #fff; }
+.app-row.danger { color: #b3261e; }
+.app-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.app-tile { min-height: 72px; border-radius: 18px; border: none; background: #fff; color: var(--app-ink); font-size: 15px; font-weight: 600; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 2px 8px rgba(74, 35, 64, 0.08); }
+.app-tile .em { font-size: 28px; line-height: 1; }
+.app-field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600; }
+.app-field input { height: 50px; border-radius: 16px; border: 2px solid rgba(74, 35, 64, 0.15); padding: 0 16px; font-size: 20px; font-weight: 600; color: var(--app-ink); background: #fff; outline: none; }
+.app-field input:focus { border-color: var(--app-rose); }
+.app-pick { display: flex; align-items: center; gap: 10px; }
+.app-pick .name { flex: 1; text-align: center; font-weight: 600; font-size: 17px; }
+.app-note { font-size: 14px; font-weight: 500; opacity: 0.8; margin: 4px 0; }
+/* existing panels shown inside a sheet: drop their own frame */
+.app-sheet .body .panel { position: static !important; inset: auto !important; transform: none !important; width: auto !important; max-width: none !important; max-height: none !important; background: transparent; box-shadow: none; padding: 0; backdrop-filter: none; }
+.app-sheet .body .panel-head { display: none; }
+html.app-ui .app-sheet .btn { border-radius: 16px; font-weight: 600; box-shadow: none; }
+html.app-ui .app-sheet .btn.primary,
+html.app-ui .app-sheet .btn.big { background: var(--app-rose); color: #fff; text-shadow: none; box-shadow: none; }
+
+/* ------------------------------------------------------------ in-game HUD */
+html.app-ui .kahve .hud-top,
+html.app-ui .kahve .richest,
+html.app-ui .kahve .social { display: none !important; }
+html.app-ui .sit-prompt { bottom: var(--sb); background: var(--app-glass); border: 1.5px solid var(--app-line); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; box-shadow: none; border-radius: 22px; font-weight: 500; padding: 8px 18px; max-width: calc(100vw - 420px); }
+html.app-ui .sit-prompt .btn { display: none; }
+html.app-ui .sit-prompt small { display: none; }
+html.app-ui .kahve-bottom { bottom: var(--sb); }
+html.app-ui .held { bottom: calc(var(--sb) + 56px); }
+html.app-ui .joy-hint { left: var(--sl); bottom: var(--sb); font-weight: 500; }
+.app-hud-reconnect { position: absolute; top: calc(var(--st) + 4px); left: 50%; transform: translateX(-50%); z-index: 7; padding: 8px 16px; border-radius: 20px; font-weight: 600; }
+.app-act { position: absolute; right: var(--sr); bottom: var(--sb); z-index: 6; width: 104px; height: 104px; border-radius: 50%; font-size: 24px; }
+.app-emote { position: absolute; right: calc(var(--sr) + 118px); bottom: calc(var(--sb) + 22px); z-index: 6; width: 58px; height: 58px; }
+.app-mic { position: absolute; right: calc(var(--sr) + 186px); bottom: calc(var(--sb) + 22px); z-index: 6; width: 58px; height: 58px; }
+.app-mic.off { background: rgba(179, 38, 30, 0.55); }
+html.app-ui .kahve.seated .app-act,
+html.app-ui .kahve.seated .app-emote,
+html.app-ui .kahve.seated .app-mic { display: none; }
+
+/* toasts, banners, table screens: same font, softer colours */
+html.app-ui .toast { background: var(--app-glass-strong); border-color: var(--app-line); font-weight: 600; }
+html.app-ui .toasts { top: calc(var(--st) + 62px); }
+html.app-ui .panel { border-radius: 22px; }
+
+@keyframes app-up { from { transform: translateY(40px); opacity: 0; } }
+@keyframes app-fade { from { opacity: 0; } }
