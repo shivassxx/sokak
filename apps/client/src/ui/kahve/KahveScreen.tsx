@@ -81,6 +81,9 @@ import { VoiceChat } from '../../net/voice';
 import { initialQuality } from '../../game/postfx';
 import { loadPrefs, savePrefs } from '../prefs';
 import { Wardrobe } from '../Wardrobe';
+import { APP_UI } from '../app/mode';
+import { AppHud } from '../app/AppHud';
+import { contextAction } from '../app/action';
 
 /** standing (or sitting) at the sea railing / ledge, not on the pier */
 const bySea = (p: { x: number; z: number } | null | undefined): boolean => !!p && p.z > SEA_Z - 3.2 && p.x < 32;
@@ -150,6 +153,12 @@ export function KahveScreen({ room, onLeave, reconnecting }: Props) {
   const [voiceOn, setVoiceOn] = useState(false);
   const [micMuted, setMicMuted] = useState(false);
   const [voicePanel, setVoicePanel] = useState(false);
+  // app HUD: the bare widgets open from its sheets
+  const [achOpen, setAchOpen] = useState(false);
+  const [achCount, setAchCount] = useState<number | null>(null);
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  const [friendAsks, setFriendAsks] = useState(0);
+  const [tourOpen, setTourOpen] = useState(false);
   const [speaking, setSpeaking] = useState<Set<string>>(new Set());
   const [, voiceTick] = useState(0);
   /** recently served drinks per player (shown as badges at the table) */
@@ -799,6 +808,25 @@ export function KahveScreen({ room, onLeave, reconnecting }: Props) {
     }
   })();
   const near = nearTable >= 0 && view ? view.tables[nearTable]! : null;
+  // the app's big round button: the E key's job, else the çaycı (or veresiye when broke)
+  const nearKind = nearThing && !myTable ? nearThing.kind : null;
+  const nearBusy =
+    nearKind === 'table' ? near?.status !== 'open' : nearKind === 'tavla' ? nearTavla?.status !== 'open' : false;
+  const ctxAction = contextAction({
+    aboard: !!myP?.aboard,
+    docked: vapur?.phase === 'docked',
+    nearPier: nearPier && !myP?.aboard,
+    onSpot: !!myP && myP.spot >= 0,
+    watching: !!watching,
+    near: nearKind ? { kind: nearKind, busy: nearBusy } : null,
+    money: myP?.money ?? 0,
+  });
+  const runCtxAction = () => {
+    play('click');
+    if (ctxAction.kind === 'spot') game?.input.trigger('spot');
+    else if (ctxAction.kind === 'credit') room.send(KMSG.credit);
+    else setMenuOpen((o) => !o);
+  };
 
   return (
     <div
@@ -806,6 +834,50 @@ export function KahveScreen({ room, onLeave, reconnecting }: Props) {
     >
       <canvas ref={canvasRef} className="game-canvas" />
       {!game && <div className="loading">Kahvehane açılıyor…</div>}
+      {APP_UI && myP && (
+        <>
+          <AppHud
+            name={myP.name}
+            level={levelOf(myP.played, myP.won)}
+            levelTitle={levelTitle(levelOf(myP.played, myP.won))}
+            money={myP.money}
+            badge={friendAsks}
+            salon={view?.name}
+            clock={game ? <DayClock game={game} /> : undefined}
+            reconnecting={reconnecting}
+            missions={myMissions ? `${DAILY_MISSIONS.filter((d) => (myMissions.progress[d.id] ?? 0) >= d.goal).length}/${DAILY_MISSIONS.length}` : null}
+            achievements={achCount}
+            richest={richest}
+            me={me}
+            action={ctxAction}
+            onAction={runCtxAction}
+            voiceOn={voiceOn}
+            micMuted={micMuted}
+            onMic={() => {
+              const m = !micMuted;
+              voiceRef.current?.setMicMuted(m);
+              setMicMuted(m);
+            }}
+            phrases={QUICK_CHAT_OKEY}
+            onEmote={(e) => room.send(MSG.emote, e)}
+            onPhrase={(i) => room.send(MSG.chat, i)}
+            onMissions={() => setMissionsOpen(true)}
+            onAchievements={() => setAchOpen(true)}
+            onWardrobe={() => setWardrobeOpen(true)}
+            onFriends={() => setFriendsOpen(true)}
+            onTables={atTable ? null : () => setTablesOpen(true)}
+            onTour={() => setTourOpen(true)}
+            onInvite={() => void invite()}
+            onVoice={() => void toggleVoice()}
+            onVoicePeople={() => setVoicePanel(true)}
+            onLeave={onLeave}
+          />
+          <AchievementsHud room={room} bare open={achOpen} onOpenChange={setAchOpen} onBadge={setAchCount} />
+          {view && <FriendsHud room={room} players={view.players} me={me} bare open={friendsOpen} onOpenChange={setFriendsOpen} onBadge={setFriendAsks} />}
+          {view && <TourHud room={room} json={view.tour ?? ''} me={me} money={myP.money} bare open={tourOpen} onOpenChange={setTourOpen} />}
+        </>
+      )}
+      {!APP_UI && (
       <div className="hud-top">
         <button className="btn small" onClick={onLeave}>
           ← Çık
@@ -871,8 +943,9 @@ export function KahveScreen({ room, onLeave, reconnecting }: Props) {
         )}
         <SettingsButton inGame />
       </div>
+      )}
 
-      {!atTable && !watching && (
+      {!APP_UI && !atTable && !watching && (
         <div className="panel richest">
           <h3>Kahvenin en zenginleri</h3>
           <ol>

@@ -4,8 +4,8 @@ import { EMOTES, MSG, QUICK_CHAT_OKEY, type EmoteId } from '@sokak/shared';
 import type { Input } from '../game/input';
 import { isMuted, play, setMuted } from '../game/audio';
 
-const EMOTE_ICON: Record<EmoteId, string> = { wave: '👋', laugh: '😂', dance: '💃', point: '👉' };
-const EMOTE_NAME: Record<EmoteId, string> = { wave: 'El salla', laugh: 'Gül', dance: 'Dans et', point: 'Göster' };
+export const EMOTE_ICON: Record<EmoteId, string> = { wave: '👋', laugh: '😂', dance: '💃', point: '👉' };
+export const EMOTE_NAME: Record<EmoteId, string> = { wave: 'El salla', laugh: 'Gül', dance: 'Dans et', point: 'Göster' };
 
 /** Emote buttons + preset quick-chat (no free text, child-safe). */
 export function Social({ room, input, phrases = QUICK_CHAT_OKEY }: { room: Room; input: Input; phrases?: readonly string[] }) {
