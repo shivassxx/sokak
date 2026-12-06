@@ -1,4 +1,11 @@
 import { AVATARS, HAIRS, OUTFIT_COLORS, SKINS } from '@sokak/shared';
+import { APP_UI } from './app/mode';
+
+/** The app keeps the nickname between launches; the web page only per tab (no accounts, no personal data). */
+export function prefsStore(app: boolean): 'localStorage' | 'sessionStorage' {
+  return app ? 'localStorage' : 'sessionStorage';
+}
+const store = (): Storage => globalThis[prefsStore(APP_UI)];
 
 const randomLook = () => ({
   hat: 0,
@@ -7,7 +14,7 @@ const randomLook = () => ({
   avatar: Math.floor(Math.random() * AVATARS.length),
 });
 
-/** Nickname + chosen character, stored for this browser session only. */
+/** Nickname + chosen character, stored on this device only (see prefsStore). */
 export interface Prefs {
   name: string;
   color: string;
@@ -22,7 +29,7 @@ export interface Prefs {
 
 export function loadPrefs(): Prefs {
   try {
-    const p = JSON.parse(sessionStorage.getItem('sokak.prefs') ?? 'null') as Prefs | null;
+    const p = JSON.parse(store().getItem('sokak.prefs') ?? 'null') as Prefs | null;
     if (p && typeof p.name === 'string' && typeof p.color === 'string') {
       const merged = { ...randomLook(), ...p };
       if (!(merged.avatar >= 0 && merged.avatar < AVATARS.length)) merged.avatar = 0;
@@ -36,7 +43,7 @@ export function loadPrefs(): Prefs {
 
 export function savePrefs(p: Prefs): void {
   try {
-    sessionStorage.setItem('sokak.prefs', JSON.stringify(p));
+    store().setItem('sokak.prefs', JSON.stringify(p));
   } catch {
     /* ignore */
   }

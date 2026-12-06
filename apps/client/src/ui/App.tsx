@@ -6,9 +6,13 @@ import { Home } from './Home';
 import { KahveLobby } from './kahve/KahveLobby';
 import type { Prefs } from './prefs';
 import { unlockAudio } from '../game/audio';
+import { APP_UI } from './app/mode';
 
 // the kahvehane (3D + okey UI) is only downloaded when someone goes there
 const KahveScreen = lazy(() => import('./kahve/KahveScreen').then((m) => ({ default: m.KahveScreen })));
+
+// iOS app start screen: its own chunk, never part of the web download
+const AppHome = lazy(() => import('./app/AppHome').then((m) => ({ default: m.AppHome })));
 
 // browsers only allow audio after a user gesture
 for (const ev of ['pointerdown', 'keydown'] as const) window.addEventListener(ev, unlockAudio, { passive: true });
@@ -117,6 +121,13 @@ export function App() {
     return (
       <Suspense fallback={<div className="loading">Kahvehane açılıyor…</div>}>
         <KahveScreen room={room} reconnecting={reconnecting} onLeave={leave} />
+      </Suspense>
+    );
+  }
+  if (APP_UI) {
+    return (
+      <Suspense fallback={<div className="loading">Yükleniyor…</div>}>
+        <AppHome invite={invite} busy={busy} error={error} onJoin={(p, how) => void run(() => joinKahve(p, how))} />
       </Suspense>
     );
   }

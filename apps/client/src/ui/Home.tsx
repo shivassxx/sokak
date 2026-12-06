@@ -18,7 +18,7 @@ interface Props {
 }
 
 /** Live 3D turntable of the player's character (loaded lazily after the page shows). */
-function Preview({ prefs }: { prefs: Prefs }) {
+export function Preview({ prefs }: { prefs: Prefs }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const preview = useRef<CharacterPreview | null>(null);
   const latest = useRef(prefs);

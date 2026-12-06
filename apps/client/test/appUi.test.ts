@@ -50,3 +50,11 @@ describe('contextAction (the big round button)', () => {
     expect(contextAction({ ...base, money: 0, near: { kind: 'table' } })).toEqual({ kind: 'spot', label: 'Otur' });
   });
 });
+
+describe('prefsStore', () => {
+  it('keeps the nickname across app launches, per tab on the web', async () => {
+    const { prefsStore } = await import('../src/ui/prefs');
+    expect(prefsStore(true)).toBe('localStorage');
+    expect(prefsStore(false)).toBe('sessionStorage');
+  });
+});
