@@ -32,5 +32,5 @@ GitHub → Actions → **iOS TestFlight** → Run workflow → pick the branch. 
 
 ## Not done yet
 - App icon and splash are Capacitor's placeholders (fine for TestFlight, must be replaced before App Store review).
-- The mobile world, the new mobile UI and touch-first controls (iOS plan phases 3–4) are not built; the app runs the current web client.
+- The mobile world and the new mobile UI (iOS plan phases 3–4) are not built; the app runs the current web game as it is (touch controls, quality auto-picked, notch-safe HUD). Checked in a phone-sized landscape browser only; first device test comes with the first TestFlight build.
 - App Store texts, screenshots, age rating and privacy labels (phase 7).

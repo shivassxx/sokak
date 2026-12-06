@@ -10,7 +10,7 @@
 .tvwatch { position: absolute; z-index: 30; pointer-events: none; }
 .tvwatch.full { inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.55); pointer-events: auto; padding: 16px; }
 .tvwatch.full .tvwatch-box { width: min(960px, 100%); }
-.tvwatch.mini { right: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 52px); width: min(340px, 46vw); }
+.tvwatch.mini { right: max(12px, env(safe-area-inset-right)); top: calc(max(10px, env(safe-area-inset-top)) + 52px); width: min(340px, 46vw); }
 .tvwatch-box { pointer-events: auto; background: #10131c; border-radius: 14px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.5); border: 1px solid rgba(255,255,255,.12); }
 .tvwatch-head { display: flex; align-items: center; gap: 8px; padding: 6px 8px; color: #fff; }
 .tvwatch-head .btn.small { padding: 4px 10px; background: rgba(255,255,255,.12); color: #fff; box-shadow: none; }

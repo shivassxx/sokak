@@ -163,3 +163,4 @@
 - `scripts/check-size.mjs` fixed for Windows paths (it crashed, then counted the lobby as 1 KB). Lobby 136 KB, total 11.1 MB gzip.
 - Typecheck, build, size pass; 208 tests pass (the tournament test timed out once in a full parallel run on this machine and passed alone).
 - quaternius.com is reachable from this local machine (it was blocked in the cloud container), so the packs can be downloaded here once the user approves.
+- Current game in the app: notch-safe HUD (every `left/right: 10|12px` overlay now uses `max(…, env(safe-area-inset-left|right))`), no iOS long-press callout, the kahve HUD bar fits short landscape screens (smaller buttons, wraps if needed). Checked an app-style build (`VITE_SERVER_URL=ws://localhost:2567`, page on another origin like `capacitor://localhost`) at 812×375 and 750×390 touch: home, lobby (cross-origin API), quick join, table panel, walking HUD; no console errors; invite link uses `VITE_PUBLIC_URL`. 208 tests pass.
