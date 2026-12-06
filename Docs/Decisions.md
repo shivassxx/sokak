@@ -275,3 +275,10 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 
 ## 2026-12-06 — iOS art direction: fun low-poly RP look
 - The mobile game becomes a colourful, stylized low-poly "fun RP" game. Characters: the Quaternius Ultimate Modular Men/Women packs, every look allowed (fantasy, sci-fi, jokes); weapons are removed (no violence rule). The world is rebuilt in the same style from free CC0 low-poly kits. The realistic Poly Haven look stays on the web version. Details in `Docs/iOS_Plan.md`.
+
+## 2026-12-07 — iOS shell details
+- Bundle id `com.sokak.okey`, display name "Sokak Okey" (defaults; CI overrides the id with the `IOS_BUNDLE_ID` variable so the user can register any id).
+- iPhone only (`TARGETED_DEVICE_FAMILY = 1`): landscape-only iPad would need its own screenshots and testing; iPad can come later.
+- Capacitor 8 with Swift Package Manager (no CocoaPods); the web build is not committed, CI runs `cap sync ios`.
+- Signing: automatic with the App Store Connect API key (`-allowProvisioningUpdates`), no certificates stored in the repo. Build number = workflow run number.
+- The workflow runs only on manual start, so pushes without secrets do not fail.

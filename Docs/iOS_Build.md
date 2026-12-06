@@ -1,0 +1,36 @@
+# iOS build: Capacitor shell + TestFlight from GitHub Actions
+
+The iOS app is the web client (`apps/client`) inside a Capacitor 8 shell (`apps/client/ios`, Swift Package Manager, no CocoaPods). No Mac is needed: `.github/workflows/ios-testflight.yml` builds on a GitHub macOS runner and uploads to TestFlight.
+
+## What is in the repo
+- `apps/client/capacitor.config.ts`: app id `com.sokak.okey` (default), name "Sokak Okey", `webDir: dist`.
+- `apps/client/ios/App`: Xcode project. Info.plist: landscape only, iPhone only (`TARGETED_DEVICE_FAMILY = 1`), status bar hidden, microphone text for voice chat (Turkish), `ITSAppUsesNonExemptEncryption = false` (no export-compliance question on each build), iOS 15+.
+- `apps/client/ios/App/ExportOptions.plist`: App Store Connect export with direct upload; the team id is filled in by CI.
+- Client: `VITE_SERVER_URL` (wss address of the VDS) is baked into the app build; `VITE_PUBLIC_URL` makes invite links point to the public website instead of `capacitor://localhost`.
+- The web build is not committed (`ios/App/App/public` is git-ignored); CI runs `cap sync ios`.
+
+## One-time setup (user, account-bound)
+1. **App record:** App Store Connect → Apps → + → New App. Platform iOS, name (e.g. "Sokak Okey"), primary language Turkish, bundle id: register it first under Certificates, Identifiers & Profiles → Identifiers (explicit, e.g. `com.sokak.okey`; any id works if it matches the `IOS_BUNDLE_ID` variable below).
+2. **API key:** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → + , role **App Manager** (Admin also works). Note the **Key ID** and **Issuer ID**, download the `.p8` once.
+3. **Team id:** developer.apple.com → Account → Membership details → Team ID.
+4. **GitHub secrets** (repo → Settings → Secrets and variables → Actions → Secrets):
+   - `APP_STORE_CONNECT_KEY_ID`
+   - `APP_STORE_CONNECT_ISSUER_ID`
+   - `APP_STORE_CONNECT_KEY_P8`: the whole text of the `.p8` file, BEGIN/END lines included
+   - `APPLE_TEAM_ID`
+5. **GitHub variables** (same page → Variables):
+   - `SOKAK_SERVER_URL`: e.g. `wss://okey.example.com` (the VDS from `Docs/Deploy.md`; the app cannot reach a server on the local network)
+   - `SOKAK_PUBLIC_URL`: e.g. `https://okey.example.com/` (for invite links)
+   - `IOS_BUNDLE_ID`: only if it is not `com.sokak.okey`
+6. The workflow must be on the **default branch** (`main`) for the "Run workflow" button to appear; merge this branch (or at least the workflow file) into `main` first.
+
+## Each build
+GitHub → Actions → **iOS TestFlight** → Run workflow → pick the branch. About 10–20 minutes. Build number = the workflow run number, version = `MARKETING_VERSION` in the Xcode project (1.0). When Apple finishes processing (a few minutes to an hour) the build appears in TestFlight; add yourself as an internal tester once, then install from the TestFlight app on the iPhone.
+
+## Local check without a Mac
+`pnpm --filter @sokak/client build && cd apps/client && npx cap sync ios` works on Windows (it only copies files); compiling needs the CI runner.
+
+## Not done yet
+- App icon and splash are Capacitor's placeholders (fine for TestFlight, must be replaced before App Store review).
+- The mobile world, the new mobile UI and touch-first controls (iOS plan phases 3–4) are not built; the app runs the current web client.
+- App Store texts, screenshots, age rating and privacy labels (phase 7).

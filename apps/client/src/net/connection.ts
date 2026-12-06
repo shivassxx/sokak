@@ -159,5 +159,8 @@ export async function joinKahve(opts: JoinOptions, how: KahveJoin = {}): Promise
 }
 
 export function roomLink(roomId: string): string {
-  return `${location.origin}${location.pathname}?kahve=${encodeURIComponent(roomId)}`;
+  // inside the iOS app the page origin is capacitor://localhost: invites point to the public site
+  const pub = import.meta.env.VITE_PUBLIC_URL as string | undefined;
+  const base = pub ? pub.replace(/\/?$/, '/') : `${location.origin}${location.pathname}`;
+  return `${base}?kahve=${encodeURIComponent(roomId)}`;
 }

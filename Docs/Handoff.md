@@ -29,12 +29,12 @@ Three.js stays (Unity WebGL/Swift considered and dropped: no Mac, long, nothing 
 - **Art direction (latest):** fun, colourful **low-poly** RP look for the whole mobile game; web keeps the realistic look.
 - Characters: Quaternius **Ultimate Modular Men / Women packs**, every look allowed (fantasy, sci-fi, jokes), weapons removed. World: Quaternius Downtown City MegaKit, Kenney city kits, Poly Pizza, Sketchfab (licence per model); special parts (Kız Kulesi, vapur, simit cart, çay glass) from Sketchfab or a commissioned artist.
 - Higgsfield 3D generation was priced (table ≈25 credits, tea glass 38, rigged character 44) but the account has only 6 credits: not used.
-- An early Capacitor experiment was reverted (nothing of it is in the repo). Capacitor CLI 9 needs Node ≥ 24; Capacitor 8.6.3 works with Node 22.
+- The Capacitor shell now lives in `apps/client/ios` (2026-12-07). Capacitor CLI 9 needs Node ≥ 24; Capacitor 8.6.3 works with Node 22.
 
 ## Blockers and next steps
 1. quaternius.com, itch.io, OpenGameArt, Poly Pizza, Sketchfab, Poly Haven are **blocked from the cloud container** (only GitHub raw/API works). The user downloads the packs and puts them in `assets/gelen/quaternius-men/`, `quaternius-women/`, `quaternius-city/` (with licence files; glTF preferred). Not downloaded yet.
 2. After they arrive: check licence, rig and animations, find a sitting pose (else Mixamo clips retargeted; the user must download Mixamo clips himself, login needed), pick 6–8 looks, load them with `AnimationMixer`, screenshot.
-3. Then: low-poly mobile world, new mobile UI (big touch targets, safe areas), Capacitor `ios/` shell (Capacitor 8), GitHub Actions → TestFlight, App Store texts.
+3. Then: low-poly mobile world, new mobile UI (big touch targets, safe areas), App Store texts. **Done 2026-12-07:** Capacitor 8 shell in `apps/client/ios` and `.github/workflows/ios-testflight.yml` (setup in `Docs/iOS_Build.md`; waits for the user's secrets).
 4. Open web items: parked cars, pigeons and some facades still look toy-like; the realistic web look is not planned further.
 
 ## Handy facts

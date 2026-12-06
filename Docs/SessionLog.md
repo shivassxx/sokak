@@ -154,3 +154,12 @@
 ## 3D audio (2026-10-09)
 - `audio.ts`: `setListenerPose`, `emitter` (HRTF panner), `tileClack`, positional `gullCry` / `vapurHorn`; `Game.ts` updates the listener after each render; `KahveScreen` plays `tileClack` at the table of a discard and spawns gulls over the sea; `kahveWorld` passes the vapur's position to the horn. Typecheck, build and size pass; no page errors in the smoke run.
 - Water2 on the high tier (`game/water2.ts`), DRACOLoader in `propModels.ts` + `public/draco/`; night clouds dimmer, night sea lifted. 208 tests pass.
+
+## iOS shell + TestFlight pipeline (2026-12-07, local Windows session)
+- Continued from `Docs/Handoff.md`. The Quaternius packs are still not in `assets/gelen/`, so the asset-free phases 5–6 of `Docs/iOS_Plan.md` came first.
+- Capacitor 8.6.3 (`@capacitor/core`, `@capacitor/ios`, dev `@capacitor/cli`) in `apps/client`; `capacitor.config.ts`; `npx cap add ios` → `apps/client/ios` (Swift Package Manager). Info.plist: landscape only, iPhone only, status bar hidden, microphone text, no-encryption flag, arm64.
+- `.github/workflows/ios-testflight.yml` (manual): build web with `VITE_SERVER_URL`/`VITE_PUBLIC_URL`, `cap sync ios`, `xcodebuild archive` + `-exportArchive` with the App Store Connect API key (automatic signing, upload to TestFlight). Setup steps for the user: `Docs/iOS_Build.md`. Not run yet (needs the user's secrets and the workflow on `main`).
+- `roomLink` uses `VITE_PUBLIC_URL` when set (inside the app the origin is `capacitor://localhost`).
+- `scripts/check-size.mjs` fixed for Windows paths (it crashed, then counted the lobby as 1 KB). Lobby 136 KB, total 11.1 MB gzip.
+- Typecheck, build, size pass; 208 tests pass (the tournament test timed out once in a full parallel run on this machine and passed alone).
+- quaternius.com is reachable from this local machine (it was blocked in the cloud container), so the packs can be downloaded here once the user approves.

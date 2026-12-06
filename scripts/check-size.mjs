@@ -3,9 +3,10 @@
 // the whole client with its textures and models stays under 60 MB.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-const dist = new URL('../apps/client/dist/', import.meta.url).pathname;
+const dist = fileURLToPath(new URL('../apps/client/dist/', import.meta.url));
 const files = [];
 const walk = (d) => {
   for (const f of readdirSync(d)) {
@@ -24,7 +25,7 @@ for (const f of files) {
   const g = gzipSync(buf).length;
   raw += buf.length;
   gz += g;
-  const rel = f.slice(dist.length);
+  const rel = f.slice(dist.length).replaceAll('\\', '/');
   if (rel === 'index.html' || html.includes(rel)) initial += g;
   console.log(`${(g / 1024).toFixed(1).padStart(8)} KB gz  ${rel}`);
 }
