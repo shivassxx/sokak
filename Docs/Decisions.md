@@ -272,3 +272,6 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 ## 2026-12-06 — iOS app: plan agreed by Q&A
 - Ship to iOS with Capacitor around the Three.js client, built and uploaded to TestFlight by a GitHub Actions macOS runner (the user has no Mac). Swift native was considered and dropped.
 - Landscape only; stylized realistic art, all assets remade with AI 3D generation (the user's Higgsfield account); on mobile the world shrinks to the hall + a short sahil strip; a new vivid mobile UI. Full plan: `Docs/iOS_Plan.md`.
+
+## 2026-12-06 — iOS art direction: fun low-poly RP look
+- The mobile game becomes a colourful, stylized low-poly "fun RP" game. Characters: the Quaternius Ultimate Modular Men/Women packs, every look allowed (fantasy, sci-fi, jokes); weapons are removed (no violence rule). The world is rebuilt in the same style from free CC0 low-poly kits. The realistic Poly Haven look stays on the web version. Details in `Docs/iOS_Plan.md`.

@@ -7,9 +7,9 @@
 | Build & upload | **GitHub Actions macOS runner** builds the Xcode project and uploads to **TestFlight**. No Mac needed. The user installs builds on their iPhone from TestFlight. |
 | User has | Apple Developer account, iPhone, a VDS for the server. No Mac. |
 | Orientation | Landscape only. |
-| Visual style | Stylized realistic: realistic proportions and textures, light enough for 60 fps on a mid-range iPhone. |
+| Visual style | **Changed 2026-12-06:** a fun, colourful, stylized low-poly look for the whole mobile game (replaces "stylized realistic"). The whole world follows the characters' style so nothing clashes. 60 fps on a mid-range iPhone. |
 | Assets to remake | Everything: characters, kıraathane, okey tiles and racks, sahil and surroundings. |
-| Asset source | AI 3D generation through the user's connected **Higgsfield** account (credits; a cost estimate is shown before each batch). |
+| Asset source | **Changed:** free CC0 low-poly packs first (the Higgsfield account only has 6 credits, a pilot would cost ~108). Characters: Quaternius **Ultimate Modular Men / Women packs** (all of them, fantasy, sci-fi and funny looks included: this is a fun RP game, not a realistic kıraathane). World: Quaternius Downtown City MegaKit, Kenney City Kits, Poly Pizza, Sketchfab (licence checked per model); special parts (Kız Kulesi, vapur, simit cart, çay glass) from Sketchfab or a commissioned artist. |
 | Game structure on mobile | Simplified: **the kıraathane hall + a short sahil strip** in front of it. No street, market, vapur ride or wide open world in the app. |
 | UI | A **new mobile UI**, "vivid game UI": bright colours, big buttons, animated rewards. |
 | Server | Unchanged (Colyseus, authoritative, hidden hands). The app connects to the user's VDS over wss. |
@@ -33,3 +33,7 @@
 - Approve each Higgsfield batch (credits).
 - Install TestFlight builds on the iPhone and report what looks wrong.
 - Submit for review.
+
+## Update 2026-12-06 (characters)
+- The user chose the Quaternius Ultimate Modular Men/Women packs and said the characters need not fit a kıraathane: any look is welcome (fun RP game). Rule kept from CLAUDE.md §1: nothing violent, so the sword and gun poses/props in the packs are dropped.
+- To check after the download: licence file, the packs' rig and animations, whether a sitting pose exists (else Mixamo clips retargeted), glTF export.
