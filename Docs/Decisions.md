@@ -268,3 +268,7 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 ## 2026-10-09 — Brief followed after all: Water2 and Draco
 - The user repeated the brief ("sen dediklerimi yap"), so the items skipped above were done where they were possible: Water2 (`game/water2.ts`) is the sea on the **high** tier only (it renders the scene twice more; medium and low keep the cheap shader sea). Its two normal maps are tileable noise generated at load; its tint follows the hour's sea colour. `DRACOLoader` is wired into the prop loader (decoder in `public/draco/`), next to meshopt.
 - Still not done, and why: Ready Player Me and Mixamo need a login to download (nothing can be fetched or committed from here), Freesound needs an account. The Rocketbox avatars and clips already use `AnimationMixer`; sounds stay synthesized. If the user downloads RPM avatars or Mixamo clips himself and puts them into `assets/`, they can be wired in.
+
+## 2026-12-06 — iOS app: plan agreed by Q&A
+- Ship to iOS with Capacitor around the Three.js client, built and uploaded to TestFlight by a GitHub Actions macOS runner (the user has no Mac). Swift native was considered and dropped.
+- Landscape only; stylized realistic art, all assets remade with AI 3D generation (the user's Higgsfield account); on mobile the world shrinks to the hall + a short sahil strip; a new vivid mobile UI. Full plan: `Docs/iOS_Plan.md`.
