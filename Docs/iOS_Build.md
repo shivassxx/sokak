@@ -11,7 +11,7 @@ The iOS app is the web client (`apps/client`) inside a Capacitor 8 shell (`apps/
 
 ## One-time setup (user, account-bound)
 1. **App record:** App Store Connect → Apps → + → New App. Platform iOS, name (e.g. "Sokak Okey"), primary language Turkish, bundle id: register it first under Certificates, Identifiers & Profiles → Identifiers (explicit, e.g. `com.sokak.okey`; any id works if it matches the `IOS_BUNDLE_ID` variable below).
-2. **API key:** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → + , role **App Manager** (Admin also works). Note the **Key ID** and **Issuer ID**, download the `.p8` once.
+2. **API key:** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → + , role **Admin** (App Manager is not enough: cloud-managed distribution signing needs Admin). Note the **Key ID** and **Issuer ID**, download the `.p8` once.
 3. **Team id:** developer.apple.com → Account → Membership details → Team ID.
 4. **GitHub secrets** (repo → Settings → Secrets and variables → Actions → Secrets):
    - `APP_STORE_CONNECT_KEY_ID`

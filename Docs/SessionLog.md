@@ -186,3 +186,10 @@
 - Fixes on the way: the lockfile pinned `@fontsource/fredoka` like package.json, because frozen installs failed and CI would have too; `HOST` env for a loopback-only listen; pnpm copy import for the service account; ModSecurity off for this site, because its rules gave 403 on the websocket.
 - Verified from outside: `/health`, `/`, `/api/salons`; a colyseus client created a kahvehane over `wss://okey.shivassai.com` and received state.
 - Next: push the TestFlight workflow to `main`. The user adds the App Store Connect secrets and `SOKAK_SERVER_URL=wss://okey.shivassai.com`, `SOKAK_PUBLIC_URL=https://okey.shivassai.com`, then runs the workflow.
+
+## First TestFlight upload (2026-12-07)
+- The app record "Sokak Okey" (bundle `com.shivassai.sokakokey`, Turkish, SKU `sokak-okey`) is in App Store Connect. The GitHub variable `IOS_BUNDLE_ID` names it.
+- CI fixes:
+  - The archive step now archives unsigned. Automatic signing there wanted an App Development profile, and the team has no registered devices.
+  - The export step signs for distribution with cloud-managed signing. This needs an **Admin** API key; the first App Manager key failed with "Cloud signing permission error".
+- Run #4 of `ios-testflight.yml` succeeded: build 4 was uploaded to TestFlight.
