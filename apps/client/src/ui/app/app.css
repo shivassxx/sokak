@@ -127,7 +127,7 @@ html.app-ui .panel { border-radius: 22px; }
 @keyframes app-fade { from { opacity: 0; } }
 
 /* home: the 3D character turntable sits on the sahil, no card around it */
-.app-home .preview .card { background: none; border: none; box-shadow: none; padding: 0; margin: 0; width: 100%; height: 100%; }
+.app-home .preview .card { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; border: none; box-shadow: none; padding: 0; margin: 0; width: 100%; height: 100%; }
 .app-home .preview .preview-name { display: none; }
 .app-home > .app-profile { color: #fff; }
 .app-sheet .app-row:disabled { opacity: 0.5; }
@@ -139,3 +139,75 @@ html.app-ui .kahve.seated .app-hud > .app-corner .app-btn.icon { width: 44px; he
 .app-sheet { background: rgba(255, 246, 246, 0.95); }
 .app-sheet .body { overflow-x: hidden; }
 .app-sheet .body .panel { margin: 0 !important; min-width: 0 !important; box-sizing: border-box; }
+
+/* ------------------------------------------------------------ okey table: smaller rack, glass chrome, the 3D table stays visible */
+html.app-ui .istaka { --rw: clamp(20px, min(calc((100vw - 300px) / 15.8), calc((100vh - 210px) / 3.2)), 31px); padding: 4px 7px 10px; column-gap: 1px; border-radius: 8px 8px 14px 14px; }
+html.app-ui .tier { height: 7px; }
+html.app-ui .tier.t1 { top: calc(4px + var(--rw) * 1.38 + 1px); }
+html.app-ui .tier.t2 { bottom: 5px; }
+html.app-ui .me-area { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+html.app-ui .me-bar { font-size: 11px; padding: 2px 10px; background: var(--app-glass-strong); }
+html.app-ui .okey-hint { font-size: 12px; font-weight: 600; padding: 4px 12px; max-width: min(420px, calc(100% - 330px)); border-radius: 16px; background: var(--app-glass-strong); top: var(--st); }
+html.app-ui .okey-hint.mine { background: linear-gradient(180deg, #d0567f, #a3375f); box-shadow: 0 0 0 2px #ffd9a0, 0 6px 18px rgba(74, 35, 64, 0.35); }
+html.app-ui .kahve.seated .okey-hint { top: var(--st); }
+html.app-ui .okey-info { top: var(--st); left: var(--sl); font-size: 11px; padding: 4px 9px; border-radius: 14px; background: var(--app-glass-strong); gap: 1px; }
+html.app-ui .okey-info .btn.tiny { font-size: 11px; padding: 1px 7px; }
+html.app-ui .okey-actions { gap: 4px; }
+html.app-ui .okey-actions .btn.small { min-height: 30px; padding: 3px 10px; font-size: 12px; border-radius: 15px; background: var(--app-glass); border: 1.5px solid var(--app-line); color: #fff; box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.app-ui .okey-actions .btn.small.primary { background: #fff; color: var(--app-rose); border-color: #fff; }
+html.app-ui .plate-in { font-size: 11px; padding: 2px 9px; background: var(--app-glass-strong); }
+html.app-ui .kahve.seated .app-hud > .app-corner { top: calc(var(--st) + 104px); transform: none; }
+
+/* ------------------------------------------------------------ panels and sheets: a narrow drawer on the right, never over the whole screen */
+html.app-ui .kahve > .panel.missions-panel,
+html.app-ui .kahve > .panel.shop-panel,
+html.app-ui .kahve > .panel.tables-panel,
+html.app-ui .kahve > .panel.voice-panel,
+html.app-ui .kahve > .panel.menu-panel,
+html.app-ui .kahve > .panel.table-lobby {
+  position: fixed; top: calc(var(--st) + 60px); bottom: var(--sb); right: var(--sr); left: auto; transform: none;
+  width: min(330px, 42vw); max-height: none; overflow-y: auto; z-index: 30; box-sizing: border-box;
+  background: rgba(255, 246, 246, 0.93); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-radius: 22px; padding: 10px 14px; font-size: 14px; color: var(--app-ink); box-shadow: var(--app-shadow);
+  animation: app-slide 0.2s ease-out; -webkit-overflow-scrolling: touch;
+}
+html.app-ui .kahve > .panel .panel-head h2 { font-size: 18px; font-weight: 700; }
+html.app-ui .kahve > .panel .hint { font-size: 12px; }
+html.app-ui .missions li { font-size: 13px; }
+html.app-ui .ach-overlay,
+html.app-ui .wardrobe-overlay { justify-content: flex-end; align-items: stretch; padding: var(--st) var(--sr) var(--sb) 0; background: rgba(30, 16, 36, 0.2); }
+html.app-ui .ach-panel { width: min(360px, 46vw); max-height: none; border-radius: 22px; background: rgba(255, 246, 246, 0.95); animation: app-slide 0.2s ease-out; }
+html.app-ui .wardrobe { width: min(460px, 58vw); max-height: none; border-radius: 22px; background: rgba(255, 246, 246, 0.96); animation: app-slide 0.2s ease-out; }
+html.app-ui .wardrobe-head { background: transparent; }
+.app-sheet-back { align-items: stretch; justify-content: flex-end; background: rgba(30, 16, 36, 0.2); }
+.app-sheet { width: min(370px, 46vw); max-height: none; margin: var(--st) var(--sr) var(--sb) 0; border-radius: 24px; padding: 10px 16px 12px; animation: app-slide 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+.app-sheet .grip { display: none; }
+.app-sheet .head h2 { font-size: 20px; }
+.app-row { min-height: 46px; font-size: 16px; }
+.app-tile { min-height: 64px; }
+.app-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@keyframes app-slide { from { transform: translateX(40px); opacity: 0; } }
+
+/* ------------------------------------------------------------ home: a living sahil */
+.app-home .title { top: 17vh; gap: 4px; }
+.app-home .title .tip { font-size: 14px; font-weight: 500; opacity: 0; animation: app-tip 5s ease-in-out; margin: 2px 0 0; }
+.app-home .title .online { pointer-events: none; margin-top: 8px; height: 30px; border-radius: 15px; padding: 0 14px; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.app-home .title .online i { width: 9px; height: 9px; border-radius: 50%; background: #7dffb0; box-shadow: 0 0 8px #7dffb0; animation: app-pulse 1.6s ease-in-out infinite; }
+.app-home .scene .sun { transform-origin: 560px 252px; animation: app-pulse 5s ease-in-out infinite; }
+.app-home .scene .star { animation: app-twinkle 3s ease-in-out infinite; }
+.app-home .scene .bulb { animation: app-twinkle 2.4s ease-in-out infinite; }
+.app-home .scene .lamp { animation: app-twinkle 1.8s steps(2) infinite; }
+.app-home .scene .cloud { animation: app-drift 70s linear infinite; }
+.app-home .scene .cloud.c2 { animation-duration: 95s; animation-delay: -40s; }
+.app-home .scene .vapur { animation: app-vapur 60s linear infinite; animation-delay: -18s; }
+.app-home .scene .shimmer { animation: app-twinkle 3.2s ease-in-out infinite; }
+.app-home .scene .gull { animation: app-gull 22s linear infinite; }
+.app-home .scene .gull.g1 { animation-duration: 28s; animation-delay: -9s; }
+.app-home .scene .gull.g2 { animation-duration: 34s; animation-delay: -20s; }
+@keyframes app-tip { 12%, 88% { opacity: 0.95; } }
+@keyframes app-pulse { 50% { opacity: 0.6; transform: scale(0.94); } }
+@keyframes app-twinkle { 50% { opacity: 0.35; } }
+@keyframes app-drift { from { transform: translateX(-120px); } to { transform: translateX(1120px); } }
+@keyframes app-vapur { from { transform: translateX(1040px); } to { transform: translateX(-100px); } }
+@keyframes app-gull { 0% { transform: translate(-40px, 150px) scale(1, 1); } 25% { transform: translate(250px, 120px) scale(1, 0.4); } 50% { transform: translate(520px, 140px) scale(1, 1); } 75% { transform: translate(780px, 110px) scale(1, 0.4); } 100% { transform: translate(1060px, 130px) scale(1, 1); } }
+@media (prefers-reduced-motion: reduce) { .app-home .scene * { animation: none !important; } }

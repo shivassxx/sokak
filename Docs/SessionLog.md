@@ -172,3 +172,8 @@
 - `ui/app/AppHud.tsx` in `KahveScreen` (app only): profile card → sheet (missions, achievements, wardrobe, friends, richest), menu → sheet (tables, tournament, invite, voice, settings, leave; header salon + clock), emote sheet (4 emotes + quick chat), mic button while voice is on, one 104 px context button (Otur / Seyret / Kalk / Bin / İn / Al / Çaycı! / Veresiye, running the E key's logic). At the table the profile card hides and the menu tucks in at the left edge.
 - Tests: `apps/client/test/appUi.test.ts` (mode, context action, prefs store). 221 tests pass; typecheck, build, size pass (lobby 136 KB; the app CSS/home are separate chunks).
 - Browser check of an app build (`VITE_SERVER_URL=ws://localhost:2567`, `/?app=1`) at 844×390 and 750×390: first launch → name → Oyna → table panel, stand up, big button sits, bots match readable, menu/settings/leave, private table, profile → missions, emotes. No new console errors. The web page `/` is unchanged.
+- Follow-up (user: the okey board and panels cover too much, the home looks too plain), app only:
+  - Okey table: smaller ıstaka (tile ≤31 px, about 20% less width and height), glass hint/info/buttons, menu button below the info box.
+  - Panels (missions, shop, tables, voice, tea menu, table setup, achievements, friends, tournament, wardrobe) and all sheets open as a narrow right-side drawer under the top HUD row instead of covering the screen.
+  - Home: string lights, twinkling stars, glowing sun, drifting clouds, gulls, a vapur crossing, a sun path on the water, a terrace railing; rotating tips and a live "N kişi kahvede · M masa kuruldu" chip (from `/api/salons`). Motion stops with reduced-motion.
+  - Checked at 844×390 and 750×390; 221 tests, typecheck, build and size pass.
