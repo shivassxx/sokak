@@ -11,6 +11,8 @@ const port = Number(process.env.PORT ?? SERVER_PORT);
 const fast = process.env.SOKAK_TIMERS === 'fast';
 const prod = process.env.NODE_ENV === 'production' || process.argv.includes('--prod');
 const s = await startServer(port, {
+  // HOST=127.0.0.1 behind a reverse proxy on the same machine (IIS on the Windows VDS)
+  host: process.env.HOST || undefined,
   staticDir: prod ? staticDir : undefined,
   analyticsFile: process.env.ANALYTICS_FILE ?? (prod ? path.resolve('data/analytics.jsonl') : null),
   statsToken: process.env.STATS_TOKEN,
