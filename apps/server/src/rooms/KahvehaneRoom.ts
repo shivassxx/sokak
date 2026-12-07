@@ -92,7 +92,7 @@ import { ACC_ALL, accMask, accIndex, accessoryById, accessoryForAch, sanitizeWea
 import { festivalById, festivalKey, type FestivalId, type FriendReqMsg } from '@sokak/shared';
 import { TOUR_BREAK_MS, TOUR_FEES, TOUR_HANDS, TOUR_SIZE, tourPrizes, tourRanking, type TourEntrant, type TourPhase, type TourView } from '@sokak/shared';
 import { ACH_MSG, inHall, isTvStream, tvMatchAt, type AchCounter, type AchUnlockMsg } from '@sokak/shared';
-import { OkeyGame, botAction, partnerOf, teamOf, teamTotals, type OkeyEvent, type Result } from '@sokak/okey';
+import { OkeyGame, botAction, partnerOf, potShares, teamOf, teamTotals, type OkeyEvent, type Result } from '@sokak/okey';
 import { MATCH_LENGTHS, TavlaMatch, autoTurn, botStep, type Result as TavlaResult, type Side, type TavlaEvent } from '@sokak/tavla';
 import { KPlayer, KTable, KahveState, TTable } from './kahveSchema';
 import { generateRoomId } from '../roomId';
@@ -1174,11 +1174,11 @@ export class KahvehaneRoom extends Room<KahveState> {
       const teams = t.partners ? teamTotals(totals) : null;
       const min = teams ? Math.min(...teams) : Math.min(...totals);
       const winners = [0, 1, 2, 3].filter((s) => (teams ? teams[teamOf(s)] : totals[s]) === min);
-      const share = Math.floor(t.pot / winners.length);
-      const payout = [0, 1, 2, 3].map((s) => (winners.includes(s) ? share : 0) - t.bet);
+      const shares = potShares(t.pot, winners);
+      const payout = shares.map((x) => x - t.bet);
       for (const s of winners) {
         const pl = this.state.players.get(t.seats[s]!);
-        if (pl) pl.money += share;
+        if (pl) pl.money += shares[s]!;
       }
       // match statistics → level (people only)
       for (let s = 0; s < 4; s++) {

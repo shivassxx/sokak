@@ -177,3 +177,6 @@
   - Panels (missions, shop, tables, voice, tea menu, table setup, achievements, friends, tournament, wardrobe) and all sheets open as a narrow right-side drawer under the top HUD row instead of covering the screen.
   - Home: string lights, twinkling stars, glowing sun, drifting clouds, gulls, a vapur crossing, a sun path on the water, a terrace railing; rotating tips and a live "N kişi kahvede · M masa kuruldu" chip (from `/api/salons`). Motion stops with reduced-motion.
   - Checked at 844×390 and 750×390; 221 tests, typecheck, build and size pass.
+
+## 101 rules review (2026-12-07)
+- Read `packages/okey` (tiles, game, bot), the server match flow (`KahvehaneRoom`: deal, turns, timers, bot turns, theft, pot) and the board's actions. Fixed: okey swap from sets/run ends, swap with the left tile, finishing discard fined as işlek, lost pot remainder; added the işlek double-tap warning. See Decisions. Tests: `packages/okey/test/review.test.ts` (5 new, watched failing first). 226 tests, typecheck, build, size pass. The warning was not clicked through in a browser.

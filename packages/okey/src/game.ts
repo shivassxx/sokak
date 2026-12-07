@@ -34,6 +34,36 @@ export const partnerOf = (seat: number): number => (seat + 2) % SEATS;
 /** Team totals [team 0, team 1] of per-seat scores. */
 export const teamTotals = (scores: readonly number[]): [number, number] => [scores[0]! + scores[2]!, scores[1]! + scores[3]!];
 
+/**
+ * Index of the okey in meld `m` that `tile` can replace (−1 = none). The okey's place in a meld
+ * is not fixed by the order it was laid in: 5-6-okey gives the okey to a 4 or a 7, and a
+ * 3-tile set gives it to either missing colour, as long as the meld stays valid.
+ */
+export function jokerSwapIndex(m: { kind: MeldKind; tiles: readonly number[] }, tile: number, ctx: OkeyCtx): number {
+  if (m.kind === 'pair' || !playFace(tile, ctx)) return -1;
+  for (let i = 0; i < m.tiles.length; i++) {
+    if (!isJoker(m.tiles[i]!, ctx)) continue;
+    const next = [...m.tiles];
+    next[i] = tile;
+    const info = asSeries(next, ctx);
+    if (info && info.kind === m.kind) return i;
+  }
+  return -1;
+}
+
+/** Can `tile` take the okey out of meld `m` (same rule as `swapJoker`)? */
+export const canSwapJoker = (m: { kind: MeldKind; tiles: readonly number[] }, tile: number, ctx: OkeyCtx): boolean => jokerSwapIndex(m, tile, ctx) >= 0;
+
+/** Money each seat gets from the pot: equal shares for the winners, the odd lira to the first ones. */
+export function potShares(pot: number, winners: readonly number[]): number[] {
+  const out = [0, 0, 0, 0];
+  if (!winners.length) return out;
+  const base = Math.floor(pot / winners.length);
+  let rest = pot - base * winners.length;
+  for (const s of winners) out[s] = base + (rest-- > 0 ? 1 : 0);
+  return out;
+}
+
 export interface GameOptions {
   /** eşli 101: partners opposite each other, team scores */
   partners?: boolean;
@@ -296,18 +326,18 @@ export class OkeyGame {
     if (!this.hasTiles(seat, [tile])) return fail('Bu taş elinde değil.');
     const m = this.melds.find((x) => x.id === meldId);
     if (!m || m.kind === 'pair') return fail('Bu perde okey alınamaz.');
-    const info = asSeries(m.tiles, this.ctx);
-    const face = playFace(tile, this.ctx);
-    if (!info || !face) return fail('Okey değiştirilemez.');
-    const idx = m.tiles.findIndex((t, i) => this.isOkey(t) && sameFace(info.faces[i]!, face));
+    if (!playFace(tile, this.ctx)) return fail('Okey değiştirilemez.');
+    const idx = jokerSwapIndex(m, tile, this.ctx);
     if (idx < 0) return fail('Bu perdeki okey bu taşın yerine geçmiyor.');
     const joker = m.tiles[idx]!;
     const next = [...m.tiles];
     next[idx] = tile;
-    if (!asSeries(next, this.ctx)) return fail('Okey değiştirilemez.');
     m.tiles = next;
     const h = this.hands[seat]!;
     h.splice(h.indexOf(tile), 1, joker);
+    // the swapped-in tile is now on the table: a tile taken from the left has been used
+    this.acted = true;
+    if (this.takenFromLeft === tile) this.takenFromLeft = null;
     return { ok: true, events: [{ type: 'jokerSwapped', seat, meldId }] };
   }
 
@@ -322,7 +352,8 @@ export class OkeyGame {
       this.penalties[seat]! += OPEN_POINTS;
       this.takenFromLeft = null;
     }
-    const islek = !!this.opened[seat] && this.isIslek(tile) && !this.isOkey(tile);
+    // finishing (the last tile) is never fined, even if that tile would fit a meld
+    const islek = !!this.opened[seat] && this.hands[seat]!.length > 1 && this.isIslek(tile) && !this.isOkey(tile);
     const ev: OkeyEvent[] = [];
     this.removeFromHand(seat, [tile]);
     this.acted = false;

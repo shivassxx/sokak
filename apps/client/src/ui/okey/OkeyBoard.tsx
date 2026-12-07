@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { asPair, asSeries, bestArrangement, playFace, sameFace, suggestDiscard, type OkeyCtx } from '@sokak/okey';
+import { asPair, asSeries, bestArrangement, canSwapJoker, playFace, sameFace, suggestDiscard, type OkeyCtx } from '@sokak/okey';
 import { TABLES, TEAM_COLORS, TEAM_NAMES, levelOf, levelTitle, seatPosition, turnLabel, type HandResultView, type KPlayerView, type KTableView, type MatchResultView, type Meld, type OkeyAction, type TableView } from '@sokak/shared';
 import type { Game } from '../../game/Game';
 import { Tile } from './Tile';
@@ -38,14 +38,6 @@ function canAdd(m: Meld, tile: number, ctx: OkeyCtx): boolean {
   if (m.kind === 'pair') return false;
   const info = asSeries([...m.tiles, tile], ctx);
   return !!info && info.kind === m.kind;
-}
-
-function canSwap(m: Meld, tile: number, ctx: OkeyCtx): boolean {
-  if (m.kind === 'pair') return false;
-  const info = asSeries(m.tiles, ctx);
-  const f = playFace(tile, ctx);
-  if (!info || !f) return false;
-  return m.tiles.some((t, i) => playFace(t, ctx) === null && sameFace(info.faces[i]!, f));
 }
 
 const COLOR_NAMES = ['Kırmızı', 'Sarı', 'Mavi', 'Siyah'];
@@ -235,6 +227,12 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
   // ------------------------------------------------------------ actions
   const discard = (tile: number) => {
     if (!playPhase) return toast(drawPhase ? 'Önce bir taş çekmelisin.' : 'Sıra sende değil.', 'info');
+    // an işlek tile costs 101: ask for a second tap first (the last tile, which finishes, is never fined)
+    if (needsIslekConfirm(tile) && !(islekArmed.current?.tile === tile && Date.now() < islekArmed.current.until)) {
+      islekArmed.current = { tile, until: Date.now() + 4000 };
+      return toast('Bu taş yerdeki bir pere işlenir: atarsan 101 ceza yazılır! Yine de atmak için tekrar at.', 'bad');
+    }
+    islekArmed.current = null;
     send({ t: 'discard', tile });
     play('click');
     setSel(null);
@@ -244,7 +242,7 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
     if (!playPhase) return toast('Sıranı bekle.', 'info');
     if (!opened) return toast('Yerdeki perlere taş işlemek için önce elini açmalısın.', 'info');
     if (canAdd(m, tile, ctx)) send({ t: 'add', tile, meld: m.id });
-    else if (canSwap(m, tile, ctx)) send({ t: 'swap', tile, meld: m.id });
+    else if (canSwapJoker(m, tile, ctx)) send({ t: 'swap', tile, meld: m.id });
     else return toast('Bu taş bu pere uymuyor.', 'bad');
     play('click');
     setSel(null);
@@ -366,6 +364,9 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
   };
 
   // tiles in hand that fit a meld on the table (after opening)
+  const islekArmed = useRef<{ tile: number; until: number } | null>(null);
+  const needsIslekConfirm = (tile: number) =>
+    !!view && !!ctx && !!opened && hand.length > 1 && playFace(tile, ctx) !== null && view.melds.some((m) => canAdd(m, tile, ctx));
   const layable = view && ctx && opened ? hand.filter((t) => view.melds.some((m) => canAdd(m, t, ctx))) : [];
   useEffect(() => {
     if (!autoLay) return;
@@ -413,7 +414,7 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
   const lastHand: HandResultView | null = table.lastHand ? JSON.parse(table.lastHand) : null;
   const lastMatch: MatchResultView | null = table.lastMatch ? JSON.parse(table.lastMatch) : null;
   const dragTile = drag?.tile ?? sel;
-  const fits = (m: Meld) => dragTile !== null && !!opened && playPhase && (canAdd(m, dragTile, ctx) || canSwap(m, dragTile, ctx));
+  const fits = (m: Meld) => dragTile !== null && !!opened && playPhase && (canAdd(m, dragTile, ctx) || canSwapJoker(m, dragTile, ctx));
 
   // one clear instruction at a time
   let hint: string;

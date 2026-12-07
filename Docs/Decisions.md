@@ -288,3 +288,10 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 - Fewest buttons: home = profile, money, settings, Oyna, Özel masa; in game = profile, menu, emote, (mic), one context button. Everything else opens in glass bottom sheets.
 - Sheets launch the existing panels (missions, achievements, wardrobe, friends, tournament, tables) instead of re-implementing them as tabs: same behaviour as the web, less code. (Agent's call.)
 - The app keeps the nickname in `localStorage` (the web keeps it per tab).
+
+## 2026-12-07 — 101 rules review (user: "players will complain about any mistake")
+- **Okey swap:** the okey's place in a meld is not fixed by the order it was laid in. Any tile that keeps the meld valid when it replaces the okey takes it: 5-6-okey gives it to a 4 or a 7; a 3-tile set gives it to either missing colour. Before, only the single face the engine had guessed worked, so players holding the right tile were refused. One rule (`jokerSwapIndex` / `canSwapJoker`) is shared by the server and the board.
+- **Tile taken from the left used in a swap** counts as laid, as with işleme. Before, the player could neither discard nor put it back and got a 101 fine at the timeout.
+- **Finishing discard is never an işlek fine:** the last tile ends the hand even if it would fit a meld (the player has no other choice).
+- **İşlek warning on the board:** discarding a tile that fits a table meld needs a second tap within 4 s ("atarsan 101 ceza"). The rule itself is unchanged.
+- **Pot split:** tied winners share the whole pot; the odd lira goes to the first winners instead of vanishing.
