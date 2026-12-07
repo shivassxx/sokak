@@ -180,3 +180,9 @@
 
 ## 101 rules review (2026-12-07)
 - Read `packages/okey` (tiles, game, bot), the server match flow (`KahvehaneRoom`: deal, turns, timers, bot turns, theft, pot) and the board's actions. Fixed: okey swap from sets/run ends, swap with the left tile, finishing discard fined as işlek, lost pot remainder; added the işlek double-tap warning. See Decisions. Tests: `packages/okey/test/review.test.ts` (5 new, watched failing first). 226 tests, typecheck, build, size pass. The warning was not clicked through in a browser.
+
+## Server live on the Windows VDS (2026-12-07)
+- The user approved hosting on this VDS. `okey.shivassai.com` is now served by IIS (ARR proxy) → WinSW service `SokakOkey` (node on 127.0.0.1:2567), with a win-acme certificate. Details and update steps are in `Docs/Deploy.md` ("Windows VDS with IIS").
+- Fixes on the way: the lockfile pinned `@fontsource/fredoka` like package.json, because frozen installs failed and CI would have too; `HOST` env for a loopback-only listen; pnpm copy import for the service account; ModSecurity off for this site, because its rules gave 403 on the websocket.
+- Verified from outside: `/health`, `/`, `/api/salons`; a colyseus client created a kahvehane over `wss://okey.shivassai.com` and received state.
+- Next: push the TestFlight workflow to `main`. The user adds the App Store Connect secrets and `SOKAK_SERVER_URL=wss://okey.shivassai.com`, `SOKAK_PUBLIC_URL=https://okey.shivassai.com`, then runs the workflow.

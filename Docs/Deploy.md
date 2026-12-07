@@ -79,3 +79,15 @@ corepack enable && pnpm install --frozen-lockfile && pnpm build
 NODE_ENV=production PORT=2567 node apps/server/dist/index.js
 ```
 Then put any HTTPS reverse proxy (Caddy, nginx) in front that forwards WebSocket upgrades.
+
+## Windows VDS with IIS (okey.shivassai.com, live since 2026-12-07)
+The user's Windows Server 2022 VDS (IIS 10 with ARR, URL Rewrite, WebSocket; Plesk installed but stopped; other sites live) hosts the game next to them without touching them:
+- Code: `C:\SokakOkey`, a clone on local branch `okey-prod`. Built with `VITE_PUBLIC_URL=https://okey.shivassai.com`. Install with `pnpm install --frozen-lockfile --config.package-import-method=copy`: hardlinks from the Administrator's pnpm store keep that store's ACL, and the service account then cannot read `node_modules`.
+- Service: `C:\SokakOkey\service\SokakOkey.exe` (WinSW) + `SokakOkey.xml`. It runs `node apps/server/dist/index.js` as LocalService with `NODE_ENV=production`, `PORT=2567` and `HOST=127.0.0.1` (loopback only). The xml also holds `SOKAK_OWNER_PASSWORD` and is readable by admins only. Logs go to `C:\SokakOkey\logs`; data goes to `C:\SokakOkey\data`.
+- IIS: site `okey.shivassai.com` (app pool `SokakOkey`, no managed code) at `C:\SokakOkey\iis\www`. Its `web.config` has three rules: ACME passthrough, HTTP→HTTPS, and a proxy of everything to `http://127.0.0.1:2567` with X-Forwarded-Proto/Host. It also sets `<ModSecurity enabled="false" />`: the global Plesk ModSecurity rules answered 403 to the websocket upgrade.
+- TLS: win-acme (`C:\Program Files\win-acme\wacs.exe`) issued the certificate into the WebHosting store. Its scheduled task renews it. DNS is on Cloudflare (proxied).
+- Update:
+  1. `cd C:\SokakOkey; git fetch <worktree or origin> <branch>; git checkout -B okey-prod FETCH_HEAD`
+  2. Install with the copy method, then run `$env:VITE_PUBLIC_URL='https://okey.shivassai.com'; pnpm build`
+  3. `Restart-Service SokakOkey`
+- Check: `https://okey.shivassai.com/health` → `{"ok":true}`.

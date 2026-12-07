@@ -19,7 +19,7 @@ The iOS app is the web client (`apps/client`) inside a Capacitor 8 shell (`apps/
    - `APP_STORE_CONNECT_KEY_P8`: the whole text of the `.p8` file, BEGIN/END lines included
    - `APPLE_TEAM_ID`
 5. **GitHub variables** (same page → Variables):
-   - `SOKAK_SERVER_URL`: e.g. `wss://okey.example.com` (the VDS from `Docs/Deploy.md`; the app cannot reach a server on the local network)
+   - `SOKAK_SERVER_URL`: `wss://okey.shivassai.com` (live on the Windows VDS, see `Docs/Deploy.md`; the app cannot reach a server on the local network). Also set `SOKAK_PUBLIC_URL` = `https://okey.shivassai.com`
    - `SOKAK_PUBLIC_URL`: e.g. `https://okey.example.com/` (for invite links)
    - `IOS_BUNDLE_ID`: only if it is not `com.sokak.okey`
 6. The workflow must be on the **default branch** (`main`) for the "Run workflow" button to appear; merge this branch (or at least the workflow file) into `main` first.
