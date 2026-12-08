@@ -316,3 +316,26 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 - **No Cinemachine:** the Unity-bundled version is 2.10 (old API). A small orbit `FollowCamera` is enough and has no dependency. Input System 1.20.1 only, with the on-screen stick driving a virtual gamepad.
 - The project now has a mobile URP asset (`Assets/Settings/SokakURP.asset`: shadows 30 m, 2x MSAA, no HDR). Without it, URP materials rendered magenta.
 - Batchmode screenshots work on the GPU-less VDS (software D3D12): `Shots.Capture` for the static scene, `ShotTests` for the live scene.
+
+## Unity M3: okey tables, 101 or normal okey (2026-12-08)
+- **Normal okey added next to 101 (user, 2026-12-08):** when a player sits down, the table's host picks "101 Okey" or "Normal Okey". `KTable.variant` ('101' | 'okey') is new and set by `tableConfig {variant}`. The web gets the same choice (cross-play).
+- **No GPL code:** okeycase (GPL-3.0) was used for ideas only. Normal okey is our own code in `packages/okey`, as the `variant: 'okey'` option of `OkeyGame`, so the room, timers, bots and replay keep one code path.
+- Normal okey house rules:
+  - 14 tiles each; the dealer gets 15 and discards first.
+  - On your turn, draw from the deck or take the left player's top discard, then discard.
+  - No melds on the table, no işlek fines, no "use the tile from the left" rule.
+  - **Bitir** (`finish {tile}`): put one tile down; the other 14 must all be runs/sets (≥ 3) or 7 identical pairs (okey is wild).
+- Normal okey scoring keeps 101's "lowest total wins" so the match/pot code is shared:
+  - Everyone else writes +2 per finish.
+  - ×2 when the finishing tile is the okey; ×2 when finishing with 7 pairs (×4 for both).
+  - Showing the gösterge twin on the first turn: −1.
+  - If the deck runs out, only gösterge points count.
+- Normal okey is always tekli: eşli, taş çalma and "Hile var!" stay 101 house rules.
+- Unity board (M3, uGUI built in code):
+  - ıstaka: 2 × 15 slots. Tap to select, tap another slot to move. "Seri diz" / "Çift diz".
+  - Groups of neighbouring tiles are what "Elini aç" lays (101). Tapping a meld adds the selected tile, or swaps it for the meld's okey.
+  - Deck, the left pile and the gösterge sit in the middle; the three opponents are at the sides.
+  - Hand-end and match results come from `lastHand` / `lastMatch`.
+  - The camera looks over the table from the player's seat.
+- Not in the Unity board yet: taş çalma (the web has it), spectating, the hand replay and quick-chat at the table. These go to U5 (profile and UI).
+- Server JSON strings (`KTable.view` etc.) are read with a small own `MiniJson` (no dependency on the SDK's internal serializer).

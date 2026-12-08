@@ -216,6 +216,7 @@ namespace Sokak.UI
             {
                 viewJson = Table.view;
                 View = TableView.Parse(viewJson);
+                RefreshRack(); // okey colouring depends on the view
             }
             if (Table == null) View = null;
 
@@ -408,10 +409,17 @@ namespace Sokak.UI
             }
             var okey = View != null ? View.okey : default;
             bool joker = View != null && OkeyRules.IsJoker(id, okey);
-            var face = OkeyRules.IsFake(id) && View != null ? okey : OkeyRules.Raw(id);
             img.color = joker ? new Color(1f, 0.85f, 0.4f) : UiKit.Cream;
+            if (OkeyRules.IsFake(id))
+            {
+                // sahte okey plays as the okey's face (unknown until the table view arrives)
+                txt.color = View != null ? TileColors[okey.color] : Color.black;
+                txt.text = View != null ? okey.num + "*" : "*";
+                return;
+            }
+            var face = OkeyRules.Raw(id);
             txt.color = TileColors[face.color];
-            txt.text = OkeyRules.IsFake(id) ? face.num + "*" : face.num.ToString();
+            txt.text = face.num.ToString();
         }
 
         Button TileBox(Transform parent, Vector2 anchor, Vector2 size, Vector2 pos, int fontSize)

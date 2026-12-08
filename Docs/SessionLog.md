@@ -208,3 +208,11 @@
 - Tests: EditMode 48/48, PlayMode 6/6 against the local server. The real server moves the player out of the hall door, and a second client sees them and is drawn. The vitest shared suite is 65/65. Screenshots of the live scene: `apps/unity/Logs/shots/play-*.png` (not committed).
 - The iOS export still succeeds. **Not uploaded to TestFlight:** uploads go with M3 (the user's batching rule).
 - Next: U3 okey at a table, then TestFlight with M2+M3.
+
+## Unity M3 okey tables (2026-12-08)
+- Normal okey next to 101 (user request): `packages/okey` `variant: 'okey'` (14/15 tiles, `canFinish` solver, finish scoring, bot), server `KTable.variant` + `finish` action, web board and table settings (cross-play). okeycase (GPL) used for ideas only.
+- Unity: sit near a table or "Hızlı masa"; the host picks **101 Okey / Normal Okey**, bet and hands, "Botlarla başla". Board: ıstaka (tap select/move, Seri/Çift diz), deck, left pile, gösterge, opponents, melds (101), Taşı at / Bitir / Elini aç / Göster / Geri koy / Hile var, results, seated camera.
+- Production server (`C:\SokakOkey`, okey-prod) updated to this branch and restarted; `/health` ok; milyoner untouched.
+- Tests: okey 58/58 (22 new), server normal okey 3/3, full vitest 253/254 (the tournament test timed out under parallel load and passes alone), Unity EditMode 59/59, PlayMode 8/8 (+1 ignored shots) incl. a real normal-okey turn and a 101 deal against the live server.
+- Bug found by PlayMode: a sahte okey arriving before the table view crashed tile painting; fixed.
+- Next: iOS export + TestFlight (M2+M3, build 1003); then U4.

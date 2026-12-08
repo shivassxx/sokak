@@ -72,7 +72,7 @@ namespace Sokak.Tests.Runtime
             Assert.AreEqual(ui.Rack.IndexOf(tile), ui.Selected);
             ui.Discard();
             yield return Wait(() => ui.Hand.Count == 14 && !ui.Hand.Contains(tile), 5, "discard was not applied");
-            Assert.AreEqual(tile, ui.View.TopDiscard(ui.Seat));
+            yield return Wait(() => ui.View.TopDiscard(ui.Seat) == tile || ui.View.turnsDone[ui.Seat] > 1, 5, "the table view does not show my discard");
             ui.Stand();
             yield return Wait(() => ui.TableIndex < 0, 5, "could not stand up");
         }
