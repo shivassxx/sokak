@@ -2,6 +2,7 @@ import {
   FAKE_OKEYS,
   TILE_COUNT,
   asPair,
+  canFinish,
   asSeries,
   isFake,
   isJoker,
@@ -27,6 +28,11 @@ export const OPEN_PAIRS = 5;
 export const SEATS = 4;
 /** seconds during which "Hile var!" can catch a tile theft */
 export const STEAL_WINDOW_MS = 6000;
+/** normal okey: points every other player writes when someone finishes (×2 okey, ×2 pairs) */
+export const NORMAL_FINISH_POINTS = 2;
+/** '101' = 101 Okey (melds on the table), 'okey' = normal okey (14 tiles, finish in hand) */
+export type Variant = '101' | 'okey';
+const ONLY_101 = "Bu hamle sadece 101 Okey'de var.";
 
 /** Eşli (partner) play: seats 0+2 are team 0, seats 1+3 team 1. */
 export const teamOf = (seat: number): number => seat % 2;
@@ -67,6 +73,8 @@ export function potShares(pot: number, winners: readonly number[]): number[] {
 export interface GameOptions {
   /** eşli 101: partners opposite each other, team scores */
   partners?: boolean;
+  /** default '101' */
+  variant?: Variant;
 }
 
 export interface Meld {
@@ -148,20 +156,23 @@ export class OkeyGame {
   result: HandResult | null = null;
   private nextMeldId = 1;
   readonly partners: boolean;
+  readonly variant: Variant;
 
   constructor(
     readonly dealer: number,
     rng: () => number,
     opts: GameOptions = {},
   ) {
-    this.partners = !!opts.partners;
+    this.variant = opts.variant === 'okey' ? 'okey' : '101';
+    // eşli is a 101 house rule
+    this.partners = !!opts.partners && this.variant === '101';
     const order = shuffled(TILE_COUNT, rng);
     // gösterge: first non-fake tile from the shuffled pile
     const gi = order.findIndex((t) => !isFake(t));
     this.gosterge = order.splice(gi, 1)[0]!;
     this.ctx = { okey: okeyFaceFor(this.gosterge) };
     for (let s = 0; s < SEATS; s++) {
-      const n = s === dealer ? 22 : 21;
+      const n = (this.variant === 'okey' ? 14 : 21) + (s === dealer ? 1 : 0);
       this.hands[s] = order.splice(0, n);
     }
     this.deck = order;
@@ -219,7 +230,8 @@ export class OkeyGame {
     const t = pile.pop();
     if (t === undefined) return fail('Solunda taş yok.');
     this.hands[seat]!.push(t);
-    this.takenFromLeft = t;
+    // normal okey: the tile is yours, no "must use it" rule
+    if (this.variant === '101') this.takenFromLeft = t;
     this.phase = 'play';
     return { ok: true, events: [{ type: 'drew', seat, from: 'left' }] };
   }
@@ -259,6 +271,7 @@ export class OkeyGame {
   open(seat: number, groups: number[][]): Result {
     const e = this.check(seat, 'play');
     if (e) return fail(e);
+    if (this.variant !== '101') return fail(ONLY_101);
     if (this.opened[seat]) return fail('Elin zaten açık.');
     if (!groups.length) return fail('Per seçmedin.');
     const all = groups.flat();
@@ -292,6 +305,7 @@ export class OkeyGame {
   layMeld(seat: number, tiles: number[]): Result {
     const e = this.check(seat, 'play');
     if (e) return fail(e);
+    if (this.variant !== '101') return fail(ONLY_101);
     const mode = this.opened[seat];
     if (!mode) return fail('Önce elini açmalısın.');
     if (!this.hasTiles(seat, tiles)) return fail('Bu taşlar elinde değil.');
@@ -307,6 +321,7 @@ export class OkeyGame {
   addToMeld(seat: number, tile: number, meldId: number): Result {
     const e = this.check(seat, 'play');
     if (e) return fail(e);
+    if (this.variant !== '101') return fail(ONLY_101);
     if (!this.opened[seat]) return fail('İşlemek için önce elini açmalısın.');
     if (!this.hasTiles(seat, [tile])) return fail('Bu taş elinde değil.');
     if (this.hands[seat]!.length <= 1) return fail('Atacak bir taş bırakmalısın.');
@@ -322,6 +337,7 @@ export class OkeyGame {
   swapJoker(seat: number, tile: number, meldId: number): Result {
     const e = this.check(seat, 'play');
     if (e) return fail(e);
+    if (this.variant !== '101') return fail(ONLY_101);
     if (!this.opened[seat]) return fail('Önce elini açmalısın.');
     if (!this.hasTiles(seat, [tile])) return fail('Bu taş elinde değil.');
     const m = this.melds.find((x) => x.id === meldId);
@@ -382,6 +398,30 @@ export class OkeyGame {
     return { ok: true, events: ev };
   }
 
+  /**
+   * Normal okey "bitir": put `tile` face down; the other 14 tiles must be runs/sets or 7 pairs.
+   * Others write NORMAL_FINISH_POINTS, ×2 for finishing with the okey, ×2 for pairs.
+   */
+  finishHand(seat: number, tile: number): Result {
+    const e = this.check(seat, 'play');
+    if (e) return fail(e);
+    if (this.variant !== 'okey') return fail("101 Okey'de elini açarak bitirirsin.");
+    if (!this.hasTiles(seat, [tile])) return fail('Bu taş elinde değil.');
+    const rest = this.hands[seat]!.filter((t) => t !== tile);
+    const kind = canFinish(rest, this.ctx);
+    if (!kind) return fail('Elin bitmiyor: kalan 14 taş per ya da 7 çift olmalı.');
+    this.removeFromHand(seat, [tile]);
+    this.discards[seat]!.push(tile);
+    this.turnsDone[seat]!++;
+    const okeyFinish = this.isOkey(tile);
+    const multiplier = (okeyFinish ? 2 : 1) * (kind === 'pairs' ? 2 : 1);
+    const scores = [0, 1, 2, 3].map((s) => (s === seat ? 0 : NORMAL_FINISH_POINTS * multiplier) + this.penalties[s]!);
+    return {
+      ok: true,
+      events: [{ type: 'discarded', seat, tile, islek: false }, ...this.end({ finisher: seat, scores, multiplier, reason: 'finished', okeyFinish })],
+    };
+  }
+
   /** The gösterge's twin in this hand, if the seat may still show it (own first turn, once). */
   gostergeTwin(seat: number): number | null {
     if (this.phase === 'ended' || seat !== this.turn || this.turnsDone[seat] !== 0 || this.shown[seat]) return null;
@@ -395,7 +435,7 @@ export class OkeyGame {
     const tile = this.gostergeTwin(seat);
     if (tile === null) return fail(this.shown[seat] ? 'Göstergeyi zaten gösterdin.' : 'Göstergeyi sadece ilk sıranda, elinde eşi varsa gösterebilirsin.');
     this.shown[seat] = true;
-    this.penalties[seat]! -= OPEN_POINTS;
+    this.penalties[seat]! -= this.variant === 'okey' ? 1 : OPEN_POINTS;
     return { ok: true, events: [{ type: 'shownGosterge', seat, tile }] };
   }
 
@@ -440,6 +480,7 @@ export class OkeyGame {
   steal(seat: number, myTile: number, pileSeat: number, now: number): Result {
     const e = this.check(seat, 'play');
     if (e) return fail(e);
+    if (this.variant !== '101') return fail(ONLY_101);
     if (this.stealUsed[seat]) return fail('Bu elde zaten taş çaldın.');
     if (pileSeat === seat || pileSeat === this.leftOf(seat)) return fail('Solundakini zaten alabilirsin, başka birinden çal.');
     if (this.partners && pileSeat === partnerOf(seat)) return fail('Eşinden taş çalınmaz, rakibinden çal.');
@@ -458,6 +499,7 @@ export class OkeyGame {
   /** "Hile var!": catches the latest theft if it happened within the window. */
   accuse(by: number, now: number): Result {
     if (this.phase === 'ended') return fail('El bitti.');
+    if (this.variant !== '101') return fail(ONLY_101);
     const s = this.lastSteal;
     if (this.partners && s && !s.resolved && s.thief === partnerOf(by) && now - s.at <= STEAL_WINDOW_MS) return fail('Eşini ihbar edemezsin.');
     if (s && !s.resolved && s.thief !== by && now - s.at <= STEAL_WINDOW_MS) {
@@ -489,7 +531,7 @@ export class OkeyGame {
   }
 
   private endDeckEmpty(): OkeyEvent[] {
-    const scores = [0, 1, 2, 3].map((s) => this.handPenalty(s) + this.penalties[s]!);
+    const scores = [0, 1, 2, 3].map((s) => (this.variant === 'okey' ? 0 : this.handPenalty(s)) + this.penalties[s]!);
     return this.end({ finisher: null, scores, multiplier: 1, reason: 'deckEmpty', okeyFinish: false });
   }
 
@@ -528,6 +570,7 @@ export class OkeyGame {
       shown: [...this.shown],
       turnsDone: [...this.turnsDone],
       partners: this.partners,
+      variant: this.variant,
     };
   }
 }
@@ -553,6 +596,8 @@ export interface PublicView {
   turnsDone: number[];
   /** eşli 101 (seats 0+2 vs 1+3) */
   partners: boolean;
+  /** '101' or normal 'okey' */
+  variant: Variant;
 }
 
 export { FAKE_OKEYS };

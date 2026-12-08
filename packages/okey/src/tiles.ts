@@ -166,3 +166,84 @@ export function shuffled(n: number, rng: () => number): number[] {
   }
   return a;
 }
+
+/**
+ * Normal okey: can these 14 tiles be laid out as a finished hand?
+ * 'series' = every tile in a run or set of ≥ 3, 'pairs' = 7 identical pairs (okey = wild).
+ */
+export function canFinish(tiles: number[], ctx: OkeyCtx): 'series' | 'pairs' | null {
+  if (tiles.length !== 14) return null;
+  // counts[color][num 1..13] of real faces, plus wild okeys
+  const counts = [0, 1, 2, 3].map(() => new Array<number>(15).fill(0));
+  let jokers = 0;
+  for (const t of tiles) {
+    const f = playFace(t, ctx);
+    if (f) counts[f.color]![f.num]!++;
+    else jokers++;
+  }
+  if (splitSeries(counts, jokers)) return 'series';
+  let singles = 0;
+  for (const row of counts) for (let n = 1; n <= 13; n++) singles += row[n]! % 2;
+  return singles <= jokers ? 'pairs' : null;
+}
+
+/** Backtracking: the lowest remaining tile (colour-major) must belong to some run or set. */
+function splitSeries(c: number[][], jokers: number): boolean {
+  let color = -1;
+  let num = 0;
+  for (let k = 0; k < 4 && color < 0; k++) {
+    for (let n = 1; n <= 13; n++) {
+      if (c[k]![n]! > 0) {
+        color = k;
+        num = n;
+        break;
+      }
+    }
+  }
+  if (color < 0) return jokers === 0;
+  c[color]![num]!--;
+  // sets: same number, other colours (each at most once), size 3-4
+  const others = [0, 1, 2, 3].filter((k) => k !== color);
+  for (let mask = 0; mask < 8; mask++) {
+    const pick = others.filter((_, i) => mask & (1 << i));
+    if (pick.some((k) => c[k]![num]! === 0)) continue;
+    for (let j = 0; j <= jokers; j++) {
+      const size = 1 + pick.length + j;
+      if (size < 3 || size > 4) continue;
+      for (const k of pick) c[k]![num]!--;
+      const ok = splitSeries(c, jokers - j);
+      for (const k of pick) c[k]![num]!++;
+      if (ok) {
+        c[color]![num]!++;
+        return true;
+      }
+    }
+  }
+  // runs containing this tile: positions lo..hi (14 = ace high), real tiles first, okeys fill gaps
+  const asAce = num === 1 ? [1, 14] : [num];
+  for (const at of asAce) {
+    for (let lo = Math.max(at === 14 ? 2 : 1, at - 12); lo <= at; lo++) {
+      for (let hi = Math.max(at, lo + 2); hi <= (at === 14 || lo > 1 ? 14 : 13) && hi - lo < 13; hi++) {
+        if (lo === 1 && hi === 14) continue;
+        const used: number[] = [];
+        let need = 0;
+        for (let v = lo; v <= hi; v++) {
+          if (v === at) continue;
+          const n = v === 14 ? 1 : v;
+          if (c[color]![n]! > 0) {
+            c[color]![n]!--;
+            used.push(n);
+          } else need++;
+        }
+        const ok = need <= jokers && splitSeries(c, jokers - need);
+        for (const n of used) c[color]![n]!++;
+        if (ok) {
+          c[color]![num]!++;
+          return true;
+        }
+      }
+    }
+  }
+  c[color]![num]!++;
+  return false;
+}

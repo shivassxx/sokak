@@ -1,4 +1,4 @@
-import { asPair, asSeries, playFace, sameFace, type OkeyCtx } from './tiles';
+import { asPair, asSeries, canFinish, playFace, sameFace, type OkeyCtx } from './tiles';
 import { OPEN_PAIRS, OPEN_POINTS, type OkeyGame } from './game';
 
 /**
@@ -174,10 +174,33 @@ export type BotAction =
   | { type: 'add'; tile: number; meldId: number }
   | { type: 'discard'; tile: number }
   | { type: 'deckEmpty' }
-  | { type: 'show' };
+  | { type: 'show' }
+  | { type: 'finish'; tile: number };
+
+/** Tiles of `tiles` that sit in some run/set of the best arrangement. */
+const melded = (tiles: number[], ctx: OkeyCtx) => bestArrangement(tiles, ctx, 6000).melds.reduce((a, m) => a + m.length, 0);
+
+/** Normal okey bot: finish when it can (with the okey for ×2), take from the left when it helps. */
+function normalBotAction(g: OkeyGame, seat: number): BotAction {
+  const hand = g.hands[seat]!;
+  const ctx = g.ctx;
+  if (g.gostergeTwin(seat) !== null) return { type: 'show' };
+  if (g.phase === 'draw') {
+    const left = g.topDiscard(g.leftOf(seat));
+    if (left !== null && (g.isOkey(left) || melded([...hand, left], ctx) > melded(hand, ctx))) return { type: 'takeLeft' };
+    if (g.deck.length === 0) return { type: 'deckEmpty' };
+    return { type: 'drawDeck' };
+  }
+  const order = [...hand.filter((t) => g.isOkey(t)), ...hand.filter((t) => !g.isOkey(t))];
+  for (const t of order) {
+    if (canFinish(hand.filter((x) => x !== t), ctx)) return { type: 'finish', tile: t };
+  }
+  return { type: 'discard', tile: suggestDiscard(hand, ctx) ?? hand[hand.length - 1]! };
+}
 
 /** Next single action for the bot sitting at `seat`. Call repeatedly until it discards. */
 export function botAction(g: OkeyGame, seat: number): BotAction {
+  if (g.variant === 'okey') return normalBotAction(g, seat);
   const hand = g.hands[seat]!;
   const ctx = g.ctx;
   // a free −101: always show the gösterge when you can
