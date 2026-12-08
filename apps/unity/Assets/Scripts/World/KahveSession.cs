@@ -32,6 +32,11 @@ namespace Sokak.World
         public event Action<Snapshot> SnapshotReceived;
 
         Transform localView;
+        public readonly RemotePlayers Remotes = new RemotePlayers();
+        readonly ServerClock clock = new ServerClock();
+        readonly System.Collections.Generic.Dictionary<string, PlayerView> views = new System.Collections.Generic.Dictionary<string, PlayerView>();
+        readonly System.Collections.Generic.List<string> stale = new System.Collections.Generic.List<string>();
+        static double NowMs => Time.realtimeSinceStartupAsDouble * 1000;
 
         void Awake()
         {
@@ -59,6 +64,8 @@ namespace Sokak.World
             if (this == null) return;
             var s = SnapshotParser.Parse(d);
             LastSnapshot = s;
+            clock.Observe(s.t, NowMs);
+            Remotes.Push(s.t, s.players);
             if (s.me != null)
             {
                 LastServerMe = s.me;
@@ -89,6 +96,7 @@ namespace Sokak.World
 
         void Update()
         {
+            DrawRemotes();
             if (Predictor == null || Room == null) return;
             Predictor.Frozen = Seated();
             var input = InputOverride != null ? InputOverride() : InputSource != null ? InputSource() : default;
@@ -115,8 +123,37 @@ namespace Sokak.World
             localView.SetPositionAndRotation(LocalPosition, WebSpace.YawToUnity(Facing));
         }
 
+        void DrawRemotes()
+        {
+            var poses = Remotes.Sample(clock.RenderTime(NowMs));
+            stale.Clear();
+            foreach (var id in views.Keys) if (!poses.ContainsKey(id)) stale.Add(id);
+            foreach (var id in stale) { Destroy(views[id].gameObject); views.Remove(id); }
+            foreach (var kv in poses)
+            {
+                if (!views.TryGetValue(kv.Key, out var v))
+                {
+                    var (name, color) = Look(kv.Key);
+                    views[kv.Key] = v = PlayerView.Create(name, color);
+                }
+                var p = kv.Value;
+                v.gameObject.SetActive(p.visible);
+                v.transform.SetPositionAndRotation(WebSpace.ToUnity(p.x, p.y, p.z), WebSpace.YawToUnity(p.yaw));
+            }
+        }
+
+        (string, Color) Look(string id)
+        {
+            KPlayer kp = null;
+            Room?.State?.players?.TryGetValue(id, out kp);
+            if (kp == null) return ("…", Color.gray);
+            var c = ColorUtility.TryParseHtmlString(kp.color, out var col) ? col : Color.gray;
+            return (kp.isBot ? kp.name + " (bot)" : kp.name, c);
+        }
+
         void OnDestroy()
         {
+            foreach (var v in views.Values) if (v != null) Destroy(v.gameObject);
             if (localView != null) Destroy(localView.gameObject);
             if (Room != null) _ = Room.Leave();
         }

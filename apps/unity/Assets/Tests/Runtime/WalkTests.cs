@@ -75,5 +75,32 @@ namespace Sokak.Tests.Runtime
             Assert.IsTrue(seen.HasValue, "watcher never saw me");
             Assert.Greater(seen.Value.z, 0, "watcher saw me but not moving out of the hall");
         }
+    
+        [UnityTest]
+        public IEnumerator OtherPlayerIsDrawnWithName()
+        {
+            yield return StartWalking(default);
+            var watcher = KahveConnection.CreateClient(Local)
+                .JoinById<KahveState>(session.Room.RoomId, JoinOptionsBuilder.Build("Görünen", "0011223344556677889900aabbccddee", 0));
+            yield return new WaitUntil(() => watcher.IsCompleted);
+            Assert.IsFalse(watcher.IsFaulted, watcher.Exception?.ToString());
+            rooms.Add(watcher.Result);
+            PlayerView found = null;
+            float until = Time.realtimeSinceStartup + 4;
+            yield return new WaitUntil(() =>
+            {
+                found = Object.FindObjectsByType<PlayerView>(FindObjectsSortMode.None).FirstOrDefault(v => v.Plate.text.StartsWith("Görünen"));
+                return found != null || Time.realtimeSinceStartup > until;
+            });
+            Assert.IsNotNull(found, "no view for the other player");
+            Assert.IsTrue(found.gameObject.activeSelf);
+            // leaving removes the view
+            var leave = watcher.Result.Leave();
+            rooms.Clear();
+            yield return new WaitUntil(() => leave.IsCompleted);
+            until = Time.realtimeSinceStartup + 3;
+            yield return new WaitUntil(() => found == null || Time.realtimeSinceStartup > until);
+            Assert.IsTrue(found == null, "view not removed after leave");
+        }
     }
 }
