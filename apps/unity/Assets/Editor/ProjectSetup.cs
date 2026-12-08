@@ -11,7 +11,94 @@ namespace Sokak.Editor
     public static class ProjectSetup
     {
         public const string BootScene = "Assets/Scenes/Boot.unity";
+        public const string KahveScene = "Assets/Scenes/Kahve.unity";
+        const string MaterialDir = "Assets/Art/Materials";
         public const string AppIcon = "Assets/Art/AppIcon.png";
+
+        const string UrpAsset = "Assets/Settings/SokakURP.asset";
+        const string UrpRenderer = "Assets/Settings/SokakURP_Renderer.asset";
+
+        /// <summary>One mobile URP asset for every quality level: short shadow distance, 2x MSAA, no HDR.</summary>
+        static void SetupUrp()
+        {
+            System.IO.Directory.CreateDirectory("Assets/Settings");
+            var asset = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>(UrpAsset);
+            if (asset == null)
+            {
+                var data = ScriptableObject.CreateInstance<UnityEngine.Rendering.Universal.UniversalRendererData>();
+                AssetDatabase.CreateAsset(data, UrpRenderer);
+                asset = UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset.Create(data);
+                AssetDatabase.CreateAsset(asset, UrpAsset);
+            }
+            asset.shadowDistance = 30;
+            asset.msaaSampleCount = 2;
+            asset.supportsHDR = false;
+            EditorUtility.SetDirty(asset);
+            UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline = asset;
+            var current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = asset;
+            }
+            QualitySettings.SetQualityLevel(current, false);
+            AssetDatabase.SaveAssets();
+        }
+
+        static void BuildKahveScene()
+        {
+            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Sokak.World.WorldBuilder.Build(Sokak.World.WorldData.Load(), MaterialFor);
+            // low warm evening sun from the west-southwest, short shadows
+            var sun = new GameObject("Sun", typeof(Light)).GetComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.78f, 0.55f);
+            sun.intensity = 1.3f;
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(28, 115, 0);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.55f, 0.6f, 0.75f);
+            RenderSettings.ambientEquatorColor = new Color(0.75f, 0.55f, 0.45f);
+            RenderSettings.ambientGroundColor = new Color(0.25f, 0.2f, 0.18f);
+            var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
+            cam.tag = "MainCamera";
+            cam.transform.SetPositionAndRotation(new Vector3(-3, 6, -10), Quaternion.Euler(25, 0, 0));
+            EditorSceneManager.SaveScene(scene, KahveScene);
+        }
+
+        static Material MaterialFor(string key)
+        {
+            System.IO.Directory.CreateDirectory(MaterialDir);
+            var path = $"{MaterialDir}/{key}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (m != null) return m;
+            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            var kind = key.StartsWith("car") ? "car" : key;
+            int tint = key.StartsWith("car") && int.TryParse(key.Substring(3), out var t) ? t : -1;
+            m.color = key switch
+            {
+                Sokak.World.WorldBuilder.GroundMaterial => new Color(0.66f, 0.62f, 0.56f),
+                Sokak.World.WorldBuilder.StreetMaterial => new Color(0.22f, 0.22f, 0.24f),
+                Sokak.World.WorldBuilder.FloorMaterial => new Color(0.55f, 0.38f, 0.24f),
+                Sokak.World.WorldBuilder.SeaMaterial => new Color(0.12f, 0.32f, 0.45f),
+                _ => Sokak.World.WorldBuilder.ColorOf(kind, tint),
+            };
+            if (Sokak.World.WorldBuilder.IsTransparent(kind)) MakeTransparent(m);
+            m.SetFloat("_Smoothness", key == Sokak.World.WorldBuilder.SeaMaterial || kind == "car" ? 0.8f : 0.25f);
+            AssetDatabase.CreateAsset(m, path);
+            return m;
+        }
+
+        static void MakeTransparent(Material m)
+        {
+            m.SetFloat("_Surface", 1);
+            m.SetFloat("_Blend", 0);
+            m.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            m.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            m.SetFloat("_ZWrite", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        }
 
         static void SetIcon()
         {
@@ -42,6 +129,7 @@ namespace Sokak.Editor
             PlayerSettings.iOS.appleEnableAutomaticSigning = false;
             PlayerSettings.bundleVersion = "1.0";
             SetIcon();
+            SetupUrp();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             new GameObject("Boot").AddComponent<BootScreen>();
@@ -49,7 +137,8 @@ namespace Sokak.Editor
                 typeof(UnityEngine.EventSystems.StandaloneInputModule));
             System.IO.Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, BootScene);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootScene, true) };
+            BuildKahveScene();
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(BootScene, true), new EditorBuildSettingsScene(KahveScene, true) };
             AssetDatabase.SaveAssets();
         }
     }

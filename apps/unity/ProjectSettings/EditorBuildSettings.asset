@@ -8,5 +8,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Boot.unity
     guid: 2d24c503561b41443b804fd451bf7ad7
+  - enabled: 1
+    path: Assets/Scenes/Kahve.unity
+    guid: 3ff0c139aa54b784fba220e38be5d526
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

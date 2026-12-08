@@ -43,13 +43,21 @@ namespace Sokak.Tests.Editor
         }
 
         [Test]
+        public void UrpIsActive()
+        {
+            Assert.IsInstanceOf<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>(UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline);
+            for (int i = 0; i < UnityEngine.QualitySettings.names.Length; i++)
+                Assert.IsNotNull(UnityEngine.QualitySettings.GetRenderPipelineAssetAt(i), UnityEngine.QualitySettings.names[i]);
+        }
+
+        [Test]
         public void VersionIs1_0() => Assert.AreEqual("1.0", PlayerSettings.bundleVersion);
 
         [Test]
-        public void BootIsTheOnlyScene()
+        public void ScenesAreBootThenKahve()
         {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
-            CollectionAssert.AreEqual(new[] { "Assets/Scenes/Boot.unity" }, scenes);
+            CollectionAssert.AreEqual(new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/Kahve.unity" }, scenes);
         }
 
         [Test]

@@ -1,6 +1,13 @@
-﻿{
+{
   "name": "Sokak.Editor",
   "rootNamespace": "Sokak.Editor",
-  "references": ["Sokak", "UnityEngine.UI"],
-  "includePlatforms": ["Editor"]
+  "references": [
+    "Sokak",
+    "UnityEngine.UI",
+    "Unity.RenderPipelines.Universal.Runtime",
+    "Unity.RenderPipelines.Core.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
 }
