@@ -1,6 +1,11 @@
 {
   "name": "Sokak",
   "rootNamespace": "Sokak",
-  "references": ["ColyseusSDK", "Unity.TextMeshPro", "UnityEngine.UI"],
+  "references": [
+    "ColyseusSDK",
+    "Unity.TextMeshPro",
+    "UnityEngine.UI",
+    "Unity.InputSystem"
+  ],
   "autoReferenced": true
 }

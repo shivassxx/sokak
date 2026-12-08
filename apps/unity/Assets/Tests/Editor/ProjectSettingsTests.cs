@@ -43,6 +43,26 @@ namespace Sokak.Tests.Editor
         }
 
         [Test]
+        public void InputSystemOnly()
+        {
+            var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0];
+            Assert.AreEqual(1, new SerializedObject(ps).FindProperty("activeInputHandler").intValue);
+        }
+
+        [Test]
+        public void ScenesUseInputSystemUiModule()
+        {
+            foreach (var path in new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/Kahve.unity" })
+            {
+                var text = System.IO.File.ReadAllText(path);
+                StringAssert.DoesNotContain("StandaloneInputModule", text, path);
+            }
+            var kahve = System.IO.File.ReadAllText("Assets/Scenes/Kahve.unity");
+            StringAssert.Contains("Hud", kahve);
+            StringAssert.Contains("FollowCamera", kahve);
+        }
+
+        [Test]
         public void UrpIsActive()
         {
             Assert.IsInstanceOf<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>(UnityEngine.Rendering.GraphicsSettings.defaultRenderPipeline);

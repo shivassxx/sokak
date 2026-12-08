@@ -5,7 +5,8 @@
     "Sokak",
     "UnityEngine.UI",
     "Unity.RenderPipelines.Universal.Runtime",
-    "Unity.RenderPipelines.Core.Runtime"
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [
     "Editor"

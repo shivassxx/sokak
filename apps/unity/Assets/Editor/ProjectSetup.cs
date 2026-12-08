@@ -49,7 +49,7 @@ namespace Sokak.Editor
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Sokak.World.WorldBuilder.Build(Sokak.World.WorldData.Load(), MaterialFor);
-            new GameObject("Session").AddComponent<Sokak.World.KahveSession>();
+            var session = new GameObject("Session").AddComponent<Sokak.World.KahveSession>();
             // low warm evening sun from the west-southwest, short shadows
             var sun = new GameObject("Sun", typeof(Light)).GetComponent<Light>();
             sun.type = LightType.Directional;
@@ -63,7 +63,15 @@ namespace Sokak.Editor
             RenderSettings.ambientGroundColor = new Color(0.25f, 0.2f, 0.18f);
             var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             cam.tag = "MainCamera";
-            cam.transform.SetPositionAndRotation(new Vector3(-3, 6, -10), Quaternion.Euler(25, 0, 0));
+            cam.GetComponent<Camera>().nearClipPlane = 0.1f;
+            // until the first snapshot: a view from the terrace toward the hall (web spawn z = -2.6)
+            cam.transform.SetPositionAndRotation(Sokak.World.WebSpace.ToUnity(-3, 3, 4), Quaternion.Euler(15, 0, 0));
+            var follow = cam.AddComponent<Sokak.World.FollowCamera>();
+            follow.Session = session;
+            var hud = new GameObject("Hud").AddComponent<Sokak.UI.Hud>();
+            hud.Session = session;
+            hud.Cam = follow;
+            NewEventSystem();
             EditorSceneManager.SaveScene(scene, KahveScene);
         }
 
@@ -101,6 +109,19 @@ namespace Sokak.Editor
             m.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
         }
 
+        static void NewEventSystem() =>
+            new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem),
+                typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
+
+        /// <summary>Input System package only (the legacy Input class is not used anywhere).</summary>
+        static void SetInputSystemOnly()
+        {
+            var ps = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset")[0];
+            var so = new SerializedObject(ps);
+            so.FindProperty("activeInputHandler").intValue = 1;
+            so.ApplyModifiedProperties();
+        }
+
         static void SetIcon()
         {
             AssetDatabase.ImportAsset(AppIcon);
@@ -131,11 +152,11 @@ namespace Sokak.Editor
             PlayerSettings.bundleVersion = "1.0";
             SetIcon();
             SetupUrp();
+            SetInputSystemOnly();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             new GameObject("Boot").AddComponent<BootScreen>();
-            new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem),
-                typeof(UnityEngine.EventSystems.StandaloneInputModule));
+            NewEventSystem();
             System.IO.Directory.CreateDirectory("Assets/Scenes");
             EditorSceneManager.SaveScene(scene, BootScene);
             BuildKahveScene();
