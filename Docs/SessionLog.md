@@ -217,3 +217,4 @@
 - Bug found by PlayMode: a sahte okey arriving before the table view crashed tile painting; fixed.
 - Next: iOS export + TestFlight (M2+M3, build 1003); then U4.
 - Run #3 of `unity-ios-testflight.yml` succeeded: Unity build 1003 (M2+M3) uploaded to TestFlight.
+- Build 1003 only contained the Boot scene (BuildScript hard-coded it since M1), so the phone stayed on "1 kişi kahvede". Fixed (export uses the build-settings scenes, test added); run #4 = build 1004.
