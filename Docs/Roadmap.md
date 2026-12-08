@@ -26,5 +26,5 @@
 ## 2026-12-08 — Unity client
 Spec: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
 - [x] U1 Skeleton: Unity project, Colyseus join, boot screen, tests, VDS export + TestFlight workflow.
-- [ ] U1 first TestFlight build (1001): needs the `UNITY_IOS_EXPORT_URL` secret.
+- [x] U1 first TestFlight build (1001) uploaded on 2026-12-08 (run #1 of `unity-ios-testflight.yml`).
 - [ ] U2 World and walking · U3 Okey · U4 Activities (tavla, vapur, market, çaycı) · U5 Profile and UI · U6 Art and performance.
