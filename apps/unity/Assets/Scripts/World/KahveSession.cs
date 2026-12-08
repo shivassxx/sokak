@@ -1,0 +1,124 @@
+using System;
+using Colyseus;
+using GameDevWare.Serialization;
+using Sokak.Net;
+using Sokak.Net.State;
+using Sokak.UI;
+using UnityEngine;
+
+namespace Sokak.World
+{
+    /// <summary>
+    /// Runs the walking part of the kahve: owns the room, predicts the local player with KPhysics,
+    /// sends one input per SimDt ('i'), reconciles with every snapshot ('s') and obeys teleports ('tp').
+    /// Simulation is in web coordinates; WebSpace converts for drawing.
+    /// </summary>
+    public class KahveSession : MonoBehaviour
+    {
+        /// <summary>Handed over by the boot screen when it has joined.</summary>
+        public static ColyseusRoom<KahveState> PendingRoom;
+
+        public ColyseusRoom<KahveState> Room { get; private set; }
+        public Predictor Predictor { get; private set; }
+        public double[] LastServerMe { get; private set; }
+        public Snapshot LastSnapshot { get; private set; }
+        public CollisionWorld World { get; private set; }
+        /// <summary>Web-space facing yaw of the local player.</summary>
+        public double Facing { get; private set; }
+        /// <summary>Tests: a fixed input instead of the HUD.</summary>
+        public Func<MoveInput> InputOverride;
+        /// <summary>The HUD/camera input (Task 6); null = stand still.</summary>
+        public Func<MoveInput> InputSource;
+        public event Action<Snapshot> SnapshotReceived;
+
+        Transform localView;
+
+        void Awake()
+        {
+            var w = WorldData.Load();
+            World = new CollisionWorld(w.ToColliders(), w.half);
+        }
+
+        async void Start()
+        {
+            Room = PendingRoom;
+            PendingRoom = null;
+            if (Room == null)
+            {
+                // scene opened directly (editor): join on our own
+                try { Room = await KahveConnection.JoinAsync(BootScreen.PlayerName()); }
+                catch (Exception e) { Debug.LogWarning("join failed: " + e.Message); return; }
+                if (this == null) { _ = Room.Leave(); return; }
+            }
+            Room.OnMessage<IndexedDictionary<string, object>>(Msg.Snapshot, OnSnapshot);
+            Room.OnMessage<IndexedDictionary<string, object>>(Msg.Teleport, OnTeleport);
+        }
+
+        void OnSnapshot(IndexedDictionary<string, object> d)
+        {
+            if (this == null) return;
+            var s = SnapshotParser.Parse(d);
+            LastSnapshot = s;
+            if (s.me != null)
+            {
+                LastServerMe = s.me;
+                // riding the vapur (deck coordinates follow the body): the vapur comes in M4
+                if (s.me.Length <= 8)
+                {
+                    if (Predictor == null) Predictor = new Predictor(World, new Body { x = s.me[0], y = s.me[1], z = s.me[2], vy = s.me[3], onGround = s.me[4] == 1, stamina = s.me[5], tired = s.me[6] == 1 });
+                    else Predictor.Reconcile(s.ack, s.me);
+                }
+            }
+            SnapshotReceived?.Invoke(s);
+        }
+
+        void OnTeleport(IndexedDictionary<string, object> d)
+        {
+            if (this == null || Predictor == null) return;
+            Predictor.Teleport(Convert.ToDouble(d["x"]), Convert.ToDouble(d["y"]), Convert.ToDouble(d["z"]));
+            Facing = Convert.ToDouble(d["yaw"]);
+        }
+
+        /// <summary>Seated at a table, a tavla board or a bench: the server holds the body still.</summary>
+        bool Seated()
+        {
+            var players = Room?.State?.players;
+            if (players == null || !players.TryGetValue(Room.SessionId, out var me) || me == null) return false;
+            return me.table >= 0 || me.tavla >= 0 || me.spot >= 0;
+        }
+
+        void Update()
+        {
+            if (Predictor == null || Room == null) return;
+            Predictor.Frozen = Seated();
+            var input = InputOverride != null ? InputOverride() : InputSource != null ? InputSource() : default;
+            if (Math.Sqrt(input.mx * input.mx + input.mz * input.mz) > 0.1) Facing = WebSpace.FacingOf(input.mx, input.mz);
+            foreach (var (seq, inp) in Predictor.Advance(Time.deltaTime, input))
+                _ = Room.Send(Msg.Input, InputMessage.ToDict(seq, inp, Facing));
+            DrawLocal();
+        }
+
+        /// <summary>Where the local player is drawn this frame (Unity space).</summary>
+        public Vector3 LocalPosition
+        {
+            get
+            {
+                var a = Math.Min(1, Predictor.Alpha);
+                var p = Predictor.Previous; var b = Predictor.Body;
+                return WebSpace.ToUnity(p.x + (b.x - p.x) * a, p.y + (b.y - p.y) * a, p.z + (b.z - p.z) * a);
+            }
+        }
+
+        void DrawLocal()
+        {
+            if (localView == null) localView = PlayerView.Create("Ben", Color.white, true).transform;
+            localView.SetPositionAndRotation(LocalPosition, WebSpace.YawToUnity(Facing));
+        }
+
+        void OnDestroy()
+        {
+            if (localView != null) Destroy(localView.gameObject);
+            if (Room != null) _ = Room.Leave();
+        }
+    }
+}

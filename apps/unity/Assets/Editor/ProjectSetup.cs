@@ -49,6 +49,7 @@ namespace Sokak.Editor
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Sokak.World.WorldBuilder.Build(Sokak.World.WorldData.Load(), MaterialFor);
+            new GameObject("Session").AddComponent<Sokak.World.KahveSession>();
             // low warm evening sun from the west-southwest, short shadows
             var sun = new GameObject("Sun", typeof(Light)).GetComponent<Light>();
             sun.type = LightType.Directional;

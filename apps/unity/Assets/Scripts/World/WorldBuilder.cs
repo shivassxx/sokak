@@ -46,27 +46,27 @@ namespace Sokak.World
                 go.name = $"{o.kind}_{i}";
                 UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>()); // walking uses KPhysics
                 go.transform.SetParent(objs.transform, false);
-                go.transform.localPosition = new Vector3((float)o.x, (float)(o.y + o.h / 2), (float)o.z);
+                go.transform.localPosition = WebSpace.ToUnity(o.x, o.y + o.h / 2, o.z);
                 go.transform.localScale = new Vector3((float)o.w, (float)o.h, (float)o.d);
                 go.GetComponent<MeshRenderer>().sharedMaterial = material(o.kind == "car" ? $"car{o.tint}" : o.kind);
                 go.isStatic = true;
             }
             var size = (float)w.half * 2;
-            // ground up to the sea, the street, the hall floor, then the sea
-            Quad(root, "Ground", 0, 0, ((float)w.seaZ - (float)-w.half) / 2 + (float)-w.half, size, (float)(w.seaZ + w.half), material(GroundMaterial));
-            Quad(root, "Street", 0.01f, 0, 13.5f, size, 7, material(StreetMaterial));
+            // ground up to the sea, the street, the hall floor, then the sea (centres in web z)
+            Quad(root, "Ground", 0, 0, (w.seaZ - w.half) / 2, size, (float)(w.seaZ + w.half), material(GroundMaterial));
+            Quad(root, "Street", 0.01f, 0, 13.5, size, 7, material(StreetMaterial));
             Quad(root, "HallFloor", 0.01f, -3, -12, 34, 24, material(FloorMaterial));
-            Quad(root, "Sea", -0.6f, 0, (float)w.seaZ + 100, 600, 200, material(SeaMaterial));
+            Quad(root, "Sea", -0.6f, 0, w.seaZ + 100, 600, 200, material(SeaMaterial));
             return root;
         }
 
-        static void Quad(GameObject root, string name, float y, float x, float z, float w, float d, Material m)
+        static void Quad(GameObject root, string name, float y, double x, double z, float w, float d, Material m)
         {
             var q = GameObject.CreatePrimitive(PrimitiveType.Plane);
             q.name = name;
             UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
             q.transform.SetParent(root.transform, false);
-            q.transform.localPosition = new Vector3(x, y, z);
+            q.transform.localPosition = WebSpace.ToUnity(x, y, z);
             q.transform.localScale = new Vector3(w / 10f, 1, d / 10f); // Plane is 10×10
             q.GetComponent<MeshRenderer>().sharedMaterial = m;
             q.isStatic = true;

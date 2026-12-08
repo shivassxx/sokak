@@ -17,6 +17,9 @@ namespace Sokak.UI
         public BootState State { get; private set; }
         public string StatusText { get; private set; } = "";
         public bool RetryVisible => retry != null && retry.gameObject.activeSelf;
+        /// <summary>Load the Kahve scene once joined (tests turn it off).</summary>
+        public bool EnterWorld = true;
+        public const string WorldScene = "Kahve";
 
         Text status;
         Button retry;
@@ -41,6 +44,13 @@ namespace Sokak.UI
                 room.OnStateChange += (_, __) => UpdateCount();
                 room.OnLeave += code => { if (this != null) Show(BootState.Failed, "Sunucuya bağlanılamadı"); };
                 UpdateCount();
+                if (EnterWorld)
+                {
+                    // hand the room to the world; this screen must not leave it on destroy
+                    Sokak.World.KahveSession.PendingRoom = room;
+                    room = null;
+                    UnityEngine.SceneManagement.SceneManager.LoadScene(WorldScene);
+                }
             }
             catch (Exception e)
             {

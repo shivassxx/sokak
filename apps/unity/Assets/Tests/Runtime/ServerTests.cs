@@ -35,6 +35,7 @@ namespace Sokak.Tests.Runtime
         {
             PlayerPrefs.SetString(ServerConfig.Key, "ws://127.0.0.1:2567");
             var boot = new GameObject("boot").AddComponent<BootScreen>();
+            boot.EnterWorld = false;
             float until = Time.realtimeSinceStartup + 10f;
             yield return new WaitUntil(() => Time.realtimeSinceStartup > until || boot.State != BootState.Connecting);
             Assert.AreEqual(BootState.Joined, boot.State, boot.StatusText);
@@ -48,6 +49,7 @@ namespace Sokak.Tests.Runtime
         {
             PlayerPrefs.SetString(ServerConfig.Key, "ws://127.0.0.1:1");
             var boot = new GameObject("boot").AddComponent<BootScreen>();
+            boot.EnterWorld = false;
             float until = Time.realtimeSinceStartup + 10f;
             yield return new WaitUntil(() => Time.realtimeSinceStartup > until || boot.State != BootState.Connecting);
             Assert.AreEqual(BootState.Failed, boot.State);
