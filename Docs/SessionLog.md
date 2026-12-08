@@ -216,3 +216,4 @@
 - Tests: okey 58/58 (22 new), server normal okey 3/3, full vitest 253/254 (the tournament test timed out under parallel load and passes alone), Unity EditMode 59/59, PlayMode 8/8 (+1 ignored shots) incl. a real normal-okey turn and a 101 deal against the live server.
 - Bug found by PlayMode: a sahte okey arriving before the table view crashed tile painting; fixed.
 - Next: iOS export + TestFlight (M2+M3, build 1003); then U4.
+- Run #3 of `unity-ios-testflight.yml` succeeded: Unity build 1003 (M2+M3) uploaded to TestFlight.
