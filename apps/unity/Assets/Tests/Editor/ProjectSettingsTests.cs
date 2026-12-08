@@ -35,6 +35,17 @@ namespace Sokak.Tests.Editor
             Assert.AreEqual(ScriptingImplementation.IL2CPP, PlayerSettings.GetScriptingBackend(NamedBuildTarget.iOS));
 
         [Test]
+        public void AppIconIsSet()
+        {
+            var icons = PlayerSettings.GetIcons(NamedBuildTarget.Unknown, IconKind.Any);
+            Assert.IsTrue(icons.Length > 0 && icons[0] != null, "default app icon missing");
+            Assert.AreEqual(1024, icons[0].width);
+        }
+
+        [Test]
+        public void VersionIs1_0() => Assert.AreEqual("1.0", PlayerSettings.bundleVersion);
+
+        [Test]
         public void BootIsTheOnlyScene()
         {
             var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();

@@ -11,6 +11,19 @@ namespace Sokak.Editor
     public static class ProjectSetup
     {
         public const string BootScene = "Assets/Scenes/Boot.unity";
+        public const string AppIcon = "Assets/Art/AppIcon.png";
+
+        static void SetIcon()
+        {
+            AssetDatabase.ImportAsset(AppIcon);
+            var importer = (TextureImporter)AssetImporter.GetAtPath(AppIcon);
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.mipmapEnabled = false;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(AppIcon);
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { tex }, IconKind.Any);
+        }
 
         [MenuItem("Sokak/Apply project setup")]
         public static void Apply()
@@ -27,6 +40,8 @@ namespace Sokak.Editor
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.iOS.appleEnableAutomaticSigning = false;
+            PlayerSettings.bundleVersion = "1.0";
+            SetIcon();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             new GameObject("Boot").AddComponent<BootScreen>();

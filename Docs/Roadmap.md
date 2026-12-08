@@ -22,3 +22,9 @@
 - [x] ⚙️ Ayarlar: graphics quality (Düşük / Orta / Yüksek / Otomatik with live fps-based tuning), fps counter, volume.
 - [ ] Real-device fps check of the quality tiers (mid-range phone, GTX 1050 Ti).
 - [x] Real match streams on the kıraathane TV: owner-managed channels (video/HLS on the 3D screen, embeds in a "📺 Maçı izle" overlay), admins pick a channel; simulated derby kept as the second option.
+
+## 2026-12-08 — Unity client
+Spec: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
+- [x] U1 Skeleton: Unity project, Colyseus join, boot screen, tests, VDS export + TestFlight workflow.
+- [ ] U1 first TestFlight build (1001): needs the `UNITY_IOS_EXPORT_URL` secret.
+- [ ] U2 World and walking · U3 Okey · U4 Activities (tavla, vapur, market, çaycı) · U5 Profile and UI · U6 Art and performance.

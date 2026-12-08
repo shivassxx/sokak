@@ -295,3 +295,12 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 - **Finishing discard is never an işlek fine:** the last tile ends the hand even if it would fit a meld (the player has no other choice).
 - **İşlek warning on the board:** discarding a tile that fits a table meld needs a second tap within 4 s ("atarsan 101 ceza"). The rule itself is unchanged.
 - **Pot split:** tied winners share the whole pot; the odd lira goes to the first winners instead of vanishing.
+
+## Unity client (2026-12-08)
+- The game is being rebuilt as a native **Unity 6.3** client (`apps/unity`) that joins the unchanged Colyseus server, so web and Unity players share salons. Design: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
+- It ships as the **same App Store app** "Sokak Okey" (`com.shivassai.sokakokey`). Unity builds are numbered from **1001** (Capacitor used 1–4). Version string stays 1.0.
+- Virtual cigarettes stay (the user: the audience is not 12-year-olds). No ads in v1.
+- Generated C# state lives in namespace `Sokak.Net.State`: a namespace segment called `Schema` clashes with the base class `Colyseus.Schema.Schema`.
+- **iOS export runs on the VDS, not in the cloud:** Unity Personal cannot be activated on GitHub runners (no manual `.ulf` activation for Personal). `apps/unity/publish-ios-export.ps1` exports the Xcode project here and drops a tarball under an unguessable path at `okey.shivassai.com/ci-drop/` (static IIS rule, no listing). The macOS workflow downloads it through the `UNITY_IOS_EXPORT_URL` secret, checks the SHA-256, archives and uploads.
+- The Unity boot screen uses legacy uGUI `Text` with the built-in font, so batchmode tests need no TextMeshPro essentials; TMP comes with the real UI in a later milestone.
+- The app icon is the Capacitor app's 1024 px icon until new art exists.

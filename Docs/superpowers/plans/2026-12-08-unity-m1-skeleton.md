@@ -123,7 +123,7 @@
 **Files:**
 - Create: `.github/workflows/unity-ios-testflight.yml`, `apps/unity/ExportOptions.plist` (a copy of `apps/client/ios/App/ExportOptions.plist`)
 
-- [ ] **Step 1:** Write the workflow. It runs on `workflow_dispatch` only.
+- [ ] **Step 1:** (Ruled 2026-12-08: game-ci cannot activate Unity Personal; the export runs on the VDS via `publish-ios-export.ps1` and the workflow downloads it. See Decisions.) Write the workflow. It runs on `workflow_dispatch` only.
   - **Job `export`** (ubuntu-latest):
     - `game-ci/unity-builder@v4` with `projectPath: apps/unity`, `targetPlatform: iOS`, `unityVersion: 6000.3.30f1`, `buildMethod: Sokak.Editor.BuildScript.ExportIOS` and the secrets `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`.
     - Upload `apps/unity/Builds/iOS` as an artifact.

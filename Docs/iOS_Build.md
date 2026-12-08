@@ -30,6 +30,13 @@ GitHub → Actions → **iOS TestFlight** → Run workflow → pick the branch. 
 ## Local check without a Mac
 `pnpm --filter @sokak/client build && cd apps/client && npx cap sync ios` works on Windows (it only copies files); compiling needs the CI runner.
 
+## Unity client builds (`unity-ios-testflight.yml`)
+1. On the VDS, stop the heavy services (`C:\SokakOkey\service\heavy-mode.ps1 -Mode on`), then run `apps/unity/publish-ios-export.ps1`. It prints the drop URL; the token lives in `C:\SokakOkey\ci\export-token.txt`. Run `heavy-mode.ps1 -Mode off` afterwards.
+2. One time: add the repository secret `UNITY_IOS_EXPORT_URL` with that URL. The App Store Connect secrets are the same as for the Capacitor build.
+3. Actions → "Unity iOS TestFlight" → Run workflow. Build number = 1000 + run number.
+
+Re-run step 1 after every Unity change; the workflow always takes the latest drop.
+
 ## Not done yet
 - App icon and splash are Capacitor's placeholders (fine for TestFlight, must be replaced before App Store review).
 - The mobile world and the new mobile UI (iOS plan phases 3–4) are not built; the app runs the current web game as it is (touch controls, quality auto-picked, notch-safe HUD). Checked in a phone-sized landscape browser only; first device test comes with the first TestFlight build.

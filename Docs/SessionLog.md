@@ -193,3 +193,10 @@
   - The archive step now archives unsigned. Automatic signing there wanted an App Development profile, and the team has no registered devices.
   - The export step signs for distribution with cloud-managed signing. This needs an **Admin** API key; the first App Manager key failed with "Cloud signing permission error".
 - Run #4 of `ios-testflight.yml` succeeded: build 4 was uploaded to TestFlight.
+
+## Unity M1 skeleton (2026-12-08)
+- Installed Unity 6000.3.30f1 + iOS module on the VDS (Personal license, batchmode works). Heavy services stopped while Unity runs (`heavy-mode.ps1`); milyoner never touched.
+- `apps/unity`: URP project with Colyseus Unity SDK 0.16.9, generated state (`pnpm --filter @sokak/server gen:unity-schema`), DeviceToken / JoinOptionsBuilder / ServerConfig / KahveConnection, a Boot scene whose BootScreen joins `kahvehane` and shows "N kişi kahvede" or "Sunucuya bağlanılamadı" + "Tekrar dene".
+- Tests (`apps/unity/run-tests.ps1`): EditMode 15/15, PlayMode 3/3 against the local server.
+- iOS Xcode export works on Windows (947 MB, 222 MB tarball). CI: `unity-ios-testflight.yml` (see Decisions: export on the VDS).
+- Next: the user adds the `UNITY_IOS_EXPORT_URL` secret; run the workflow; check build 1001 in TestFlight shows "kişi kahvede". Then M2 (world and walking).
