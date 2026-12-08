@@ -2,6 +2,7 @@
   "name": "Sokak.Tests.Editor",
   "references": [
     "Sokak",
+    "Sokak.Editor",
     "UnityEngine.TestRunner",
     "UnityEditor.TestRunner",
     "Unity.RenderPipelines.Universal.Runtime",

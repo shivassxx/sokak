@@ -82,6 +82,10 @@ namespace Sokak.Tests.Editor
         }
 
         [Test]
+        public void IosExportContainsEveryBuildScene() =>
+            CollectionAssert.AreEqual(new[] { "Assets/Scenes/Boot.unity", "Assets/Scenes/Kahve.unity" }, Sokak.Editor.BuildScript.Scenes());
+
+        [Test]
         public void KPlayerHasServerFields()
         {
             var t = typeof(Sokak.Net.State.KPlayer);
