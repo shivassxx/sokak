@@ -305,3 +305,4 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 - The Unity boot screen uses legacy uGUI `Text` with the built-in font, so batchmode tests need no TextMeshPro essentials; TMP comes with the real UI in a later milestone.
 - The app icon is the Capacitor app's 1024 px icon until new art exists.
 - The Unity export sets `ITSAppUsesNonExemptEncryption = false` (only HTTPS/WSS) via `IosPostProcess`; without it TestFlight held build 1001 at "Missing Compliance". The workflow fails if the key is missing.
+- **TestFlight in batches (user, 2026-12-08):** Unity builds go to TestFlight after every two finished milestones (M2+M3, M4+M5, M6), not after each one, unless the user asks. Milestones are still tested, committed and pushed on their own.
