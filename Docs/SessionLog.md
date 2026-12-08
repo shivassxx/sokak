@@ -200,4 +200,4 @@
 - Tests (`apps/unity/run-tests.ps1`): EditMode 15/15, PlayMode 3/3 against the local server.
 - iOS Xcode export works on Windows (947 MB, 222 MB tarball). CI: `unity-ios-testflight.yml` (see Decisions: export on the VDS).
 - Next: the user adds the `UNITY_IOS_EXPORT_URL` secret; run the workflow; check build 1001 in TestFlight shows "kişi kahvede". Then M2 (world and walking).
-- Run #1 of `unity-ios-testflight.yml` succeeded on the first try: Unity build 1001 was uploaded to TestFlight. Still to check on a phone: the boot screen shows "N kişi kahvede".
+- Run #1 of `unity-ios-testflight.yml` succeeded: Unity build 1001 reached TestFlight after the user answered the export-compliance question and added it to "Ekip". **Verified on the user's iPhone: the boot screen shows "1 kişi kahvede"** (live server, wss). Unity M1 done.
