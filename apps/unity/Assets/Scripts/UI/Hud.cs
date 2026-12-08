@@ -74,6 +74,14 @@ namespace Sokak.UI
             SafeArea.anchorMax = max;
         }
 
+        /// <summary>Joystick and sprint only while walking (hidden at a table).</summary>
+        public void SetWalking(bool on)
+        {
+            if (Joystick == null) return;
+            Joystick.parent.gameObject.SetActive(on);
+            SprintButton.gameObject.SetActive(on);
+        }
+
         public void BuildUi()
         {
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");

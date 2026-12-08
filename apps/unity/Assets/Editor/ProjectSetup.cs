@@ -71,6 +71,10 @@ namespace Sokak.Editor
             var hud = new GameObject("Hud").AddComponent<Sokak.UI.Hud>();
             hud.Session = session;
             hud.Cam = follow;
+            var okey = new GameObject("OkeyTables").AddComponent<Sokak.UI.OkeyTableUi>();
+            okey.Session = session;
+            okey.Cam = follow;
+            okey.Hud = hud;
             NewEventSystem();
             EditorSceneManager.SaveScene(scene, KahveScene);
         }

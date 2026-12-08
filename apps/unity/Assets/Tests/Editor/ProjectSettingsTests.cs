@@ -60,6 +60,7 @@ namespace Sokak.Tests.Editor
             var kahve = System.IO.File.ReadAllText("Assets/Scenes/Kahve.unity");
             StringAssert.Contains("Hud", kahve);
             StringAssert.Contains("FollowCamera", kahve);
+            StringAssert.Contains("OkeyTables", kahve);
         }
 
         [Test]
