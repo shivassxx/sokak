@@ -347,4 +347,12 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 - **Çaycı Rıza:** a "Çaycı" button opens MENU with "Bana" / "Masaya" / "Herkese" (herkese çay benden, the çay zinciri is the server's). Not on the vapur (the server refuses; buy from the vapur çaycısı instead).
 - **Quick chat and emotes:** the 17 QUICK_CHAT_OKEY lines (same indexes, the two emoji dropped because the UI font has none) and the 4 emotes, shown as a bubble over the speaker. No free text (child-safety rule).
 - Not yet in Unity: fishing feedback (bite/"Vurdu!"), gull dives, served-tea props and emote animations (U6 art), friends/tournaments/accessories (U5).
+
+## Unity M5: profile and table UI (2026-12-08)
+- **Taş çalma on the Unity board (101 only, once per hand):** "Taş çal" in the play phase, pick the tile to give, then tap the right or across pile (lit red); never the left pile or your partner's. The server checks everything and keeps "Hile var!".
+- **Seyirci:** near a running okey table, "Masa N'i seyret" replaces "otur"; the server stands you at a corner and a side panel shows the public table (counts, top discards, opened, points, deck, gösterge). Walking away or "Seyretmeyi bırak" ends it. Tavla spectating stays web-only for now (Backlog).
+- **El sonu tekrarı:** the server's replay message shows for 25 s next to the result for players and spectators: who finished (okey finish), the finisher's melds and the last 8 public moves in Turkish.
+- **Quick chat at the table:** the Sohbet button sits above the board, so the same 17 lines work while playing.
+- **Profile:** a money button ("1000 ₺") opens name, level and title (levelOf), matches/wins and today's daily missions (Istanbul day), plus "Veresiye iste" below 50 ₺. Look/accessory editing, friends, the weekly board and tournaments stay on the web for now (Backlog for Unity).
+- Turkish number endings are generated ("Masa 2'ye otur", "Masa 6'yı seyret"); the old "Masa N'e" text was wrong for 2, 6, 7, 9.
 - Server JSON strings (`KTable.view` etc.) are read with a small own `MiniJson` (no dependency on the SDK's internal serializer).

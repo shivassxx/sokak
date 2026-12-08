@@ -30,4 +30,5 @@ Spec: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
 - [x] U2 World and walking (2026-12-08; goes to TestFlight with U3)
 - [x] U3 Okey tables with the 101 / normal okey choice (2026-12-08; TestFlight with U2)
 - [x] U4 Activities: tavla, vapur, market/simitçi, benches, çaycı, quick chat and emotes (2026-12-08; TestFlight with U5)
-- [ ] U5 Profile and UI (+ taş çalma, seyirci, replay, quick-chat on the Unity board) · U6 Art and performance.
+- [x] U5 Profile and table UI: taş çalma, seyirci, el sonu tekrarı, quick chat at the table, profile with missions and veresiye (2026-12-08; TestFlight with U4)
+- [ ] U6 Art and performance.

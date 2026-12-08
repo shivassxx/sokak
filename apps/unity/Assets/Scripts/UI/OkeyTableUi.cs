@@ -59,7 +59,20 @@ namespace Sokak.UI
         readonly Button[] slots = new Button[Rack.Size];
         RectTransform meldsRoot;
         string meldsKey;
-        Button discardBtn, finishBtn, openBtn, showBtn, putBackBtn, accuseBtn;
+        Button discardBtn, finishBtn, openBtn, showBtn, putBackBtn, accuseBtn, stealBtn;
+        /// <summary>Taş çalma: pick the tile to give, then tap the right or across pile.</summary>
+        public bool StealMode { get; private set; }
+        /// <summary>Seyirci: the okey table I watch, −1 if none.</summary>
+        public int WatchIndex { get; private set; } = -1;
+        /// <summary>The last end-of-hand replay as text, and its table.</summary>
+        public string ReplayLines { get; private set; }
+        public int ReplayTable { get; private set; } = -1;
+        float replayUntil;
+        Button watchBtn;
+        RectTransform watchRoot, replayRoot;
+        Text watchText, replayText;
+        string watchJson;
+        TableView watchView;
 
         void Start()
         {
@@ -84,6 +97,7 @@ namespace Sokak.UI
             room.OnMessage<IndexedDictionary<string, object>>(OkeyNet.Hand, OnHand);
             room.OnMessage<string>(OkeyNet.Error, ShowError);
             room.OnMessage<IndexedDictionary<string, object>>(OkeyNet.Event, OnEvent);
+            room.OnMessage<IndexedDictionary<string, object>>("replay", OnReplay);
             handlers = true;
         }
 
@@ -105,6 +119,25 @@ namespace Sokak.UI
             if (!ev.TryGetValue("type", out var type)) return;
             if ((string)type == "suspicious") suspicious = true;
             if ((string)type == "caught" || (string)type == "falseAccusation" || (string)type == "turn") suspicious = false;
+        }
+
+        void OnReplay(IndexedDictionary<string, object> d)
+        {
+            if (this == null || Session?.Room?.State?.tables == null) return;
+            int ti = Convert.ToInt32(d["table"]);
+            ReplayTable = ti;
+            ReplayLines = OkeyText.Replay(d, s => NameAt(ti, s));
+            replayUntil = Time.unscaledTime + 25;
+        }
+
+        string NameAt(int ti, int seat)
+        {
+            var room = Session.Room;
+            if (ti < 0 || ti >= room.State.tables.Count) return "?";
+            var t = room.State.tables[ti];
+            var id = t.seats != null && seat >= 0 && seat < t.seats.Count ? t.seats[seat] : "";
+            if (string.IsNullOrEmpty(id)) return "boş";
+            return room.State.players.TryGetValue(id, out var p) && p != null ? p.name + (p.isBot ? " (bot)" : "") : "…";
         }
 
         public void ShowError(string text)
@@ -130,6 +163,8 @@ namespace Sokak.UI
         public void ChooseBet(int b) => Send(OkeyNet.TableConfig, OkeyNet.Config(bet: b));
         public void ChooseHands(int h) => Send(OkeyNet.TableConfig, OkeyNet.Config(hands: h));
         public void StartWithBots() => Send(OkeyNet.FillBots);
+        public void Watch(int table) => Send("watch", new Dictionary<string, object> { ["kind"] = "okey", ["table"] = table });
+        public void Unwatch() => Send("unwatch");
 
         public void TapDeck()
         {
@@ -184,6 +219,28 @@ namespace Sokak.UI
             else Act(OkeyNet.Open(plan.groups));
         }
 
+        /// <summary>101 taş çalma, once per hand: piles you may steal from (not yours, not the left one, not your partner's).</summary>
+        public bool CanStealFrom(int seat)
+        {
+            if (View == null || Seat < 0 || seat == Seat || seat == (Seat + 3) % 4) return false;
+            if (View.partners && seat == (Seat + 2) % 4) return false;
+            return View.TopDiscard(seat) >= 0;
+        }
+
+        public void ToggleSteal()
+        {
+            StealMode = !StealMode && PlayPhase && View != null && !View.Normal && !View.stealUsed[Seat];
+        }
+
+        /// <summary>A tap on an opponent's pile: in steal mode, swap the selected tile with its top tile.</summary>
+        public void TapPile(int seat)
+        {
+            if (!StealMode || !PlayPhase || SelectedTile < 0 || !CanStealFrom(seat)) return;
+            Act(OkeyNet.Steal(SelectedTile, seat));
+            StealMode = false;
+            Selected = -1;
+        }
+
         /// <summary>101: put the selected tile on a meld (or take its okey).</summary>
         public void TapMeld(int meldId)
         {
@@ -230,6 +287,11 @@ namespace Sokak.UI
             resultRoot.gameObject.SetActive(status == "between" || status == "result");
             Hud?.SetWalking(walking);
 
+            WatchIndex = me != null ? me.watch : -1;
+            watchRoot.gameObject.SetActive(WatchIndex >= 0 && WatchIndex < room.State.tables.Count);
+            if (watchRoot.gameObject.activeSelf) UpdateWatch(room);
+            replayRoot.gameObject.SetActive(ReplayLines != null && Time.unscaledTime < replayUntil && (ReplayTable == TableIndex || ReplayTable == WatchIndex));
+            if (replayRoot.gameObject.activeSelf) replayText.text = "El sonu tekrarı\n" + ReplayLines;
             if (walking) UpdateWalk(me);
             else if (status == "open") UpdateLobby(room);
             else if (View != null) UpdateBoard(room);
@@ -254,13 +316,40 @@ namespace Sokak.UI
             return best;
         }
 
+        /// <summary>Turkish case ending after a number: dative (1'e, 2'ye, 6'ya) or accusative (1'i, 2'yi, 3'ü, 6'yı).</summary>
+        public static string Suffix(int n, bool dative)
+        {
+            // last vowel of the number's name: bir, iki, üç, dört, beş, altı, yedi, sekiz, dokuz, on
+            var last = n % 10 != 0 ? n % 10 : n % 100 != 0 ? 10 : 100;
+            char v = last switch { 1 => 'i', 2 => 'i', 3 => 'ü', 4 => 'ö', 5 => 'e', 6 => 'ı', 7 => 'i', 8 => 'i', 9 => 'u', 10 => 'o', _ => 'ü' };
+            bool vowelEnd = last == 2 || last == 6 || last == 7;
+            string y = vowelEnd ? "y" : "";
+            if (dative) return y + ("eiöü".IndexOf(v) >= 0 ? "e" : "a");
+            return y + (v switch { 'e' or 'i' => "i", 'ö' or 'ü' => "ü", 'a' or 'ı' => "ı", _ => "u" });
+        }
+
+        void UpdateWatch(Colyseus.ColyseusRoom<KahveState> room)
+        {
+            var t = room.State.tables[WatchIndex];
+            if (t.view != watchJson) { watchJson = t.view; watchView = string.IsNullOrEmpty(t.view) ? null : TableView.Parse(t.view); }
+            int wi = WatchIndex;
+            var totals = t.totals != null ? Enumerable.Range(0, t.totals.Count).Select(i => t.totals[i]).ToList() : null;
+            watchText.text = $"Masa {wi + 1} · {VariantName(t.variant)} · seyirci\n" +
+                             (watchView != null ? OkeyText.Spectator(watchView, s => NameAt(wi, s), totals, t.handNo, t.hands) : "El arası…");
+        }
+
         void UpdateWalk(KPlayer me)
         {
             int near = me != null && me.tavla < 0 && me.spot < 0 ? NearTable() : -1;
-            sitBtn.gameObject.SetActive(near >= 0);
-            if (near >= 0) UiKit.SetLabel(sitBtn, $"Masa {near + 1}'e otur");
+            var nearStatus = near >= 0 ? Session.Room.State.tables[near].status : null;
+            bool playing = nearStatus != null && nearStatus != "open";
+            sitBtn.gameObject.SetActive(near >= 0 && !playing);
+            if (near >= 0) UiKit.SetLabel(sitBtn, $"Masa {near + 1}'{Suffix(near + 1, true)} otur");
+            watchBtn.gameObject.SetActive(playing && me.watch != near);
+            if (playing) UiKit.SetLabel(watchBtn, $"Masa {near + 1}'{Suffix(near + 1, false)} seyret");
             int tav = Tavla != null && me != null && me.spot < 0 ? Tavla.NearTable() : -1;
             tavlaBtn.gameObject.SetActive(tav >= 0 && near < 0);
+            if (near < 0) watchBtn.gameObject.SetActive(false);
         }
 
         string NameOf(Colyseus.ColyseusRoom<KahveState> room, int seat)
@@ -332,6 +421,18 @@ namespace Sokak.UI
             UiKit.SetLabel(showBtn, normal ? "Göstergeyi göster (−1)" : "Göstergeyi göster (−101)");
             putBackBtn.gameObject.SetActive(!normal && MyTurn && TakenTile >= 0);
             accuseBtn.gameObject.SetActive(!normal && suspicious);
+            bool canSteal = !normal && PlayPhase && !v.stealUsed[Seat];
+            if (!canSteal) StealMode = false;
+            stealBtn.gameObject.SetActive(canSteal);
+            UiKit.SetLabel(stealBtn, StealMode ? "Çalmaktan vazgeç" : "Taş çal (elde bir kez)");
+            for (int k = 0; k < 2; k++)
+            {
+                int s = (Seat + 1 + k) % 4;
+                bool target = StealMode && CanStealFrom(s);
+                oppPile[k].interactable = target;
+                if (target) oppPile[k].GetComponent<Image>().color = new Color(1f, 0.6f, 0.6f);
+            }
+            if (StealMode) infoText.text += "\nVereceğin taşı seç, sonra sağdaki ya da karşıdaki yığına dokun.";
         }
 
         void UpdateMelds(TableView v)
@@ -457,6 +558,7 @@ namespace Sokak.UI
             walkRoot = UiKit.Rect("Walk", safe, Vector2.zero, Vector2.one);
             sitBtn = UiKit.Button("Sit", walkRoot, new Vector2(0.5f, 0), new Vector2(420, 120), new Vector2(0, 80), "Masaya otur", () => Sit(NearTable()), UiKit.Brass, 40);
             tavlaBtn = UiKit.Button("Tavla", walkRoot, new Vector2(0.5f, 0), new Vector2(420, 120), new Vector2(0, 80), "Tavla oyna", () => Tavla?.Sit(Tavla.NearTable()), UiKit.Brass, 40);
+            watchBtn = UiKit.Button("Watch", walkRoot, new Vector2(0.5f, 0), new Vector2(420, 120), new Vector2(0, 80), "Seyret", () => Watch(NearTable()), UiKit.Brass, 40);
             UiKit.Button("Quick", walkRoot, new Vector2(1, 1), new Vector2(300, 100), new Vector2(-40, -30), "Hızlı masa", QuickSeat, UiKit.Wood, 34);
 
             // lobby: the host picks the game
@@ -494,6 +596,8 @@ namespace Sokak.UI
                 oppText[k] = UiKit.Text(panel, "", 28);
                 oppPile[k] = TileBox(boardRoot, oppAnchors[k], new Vector2(70, 96), oppPos[k] + (k == 1 ? new Vector2(220, 0) : new Vector2(0, -130)), 44);
                 oppPile[k].interactable = false;
+                int kk = k;
+                if (k < 2) oppPile[k].onClick.AddListener(() => TapPile((Seat + 1 + kk) % 4));
             }
             leftBtn = oppPile[2];
             leftBtn.interactable = true;
@@ -527,12 +631,20 @@ namespace Sokak.UI
             UiKit.Button("Pairs", boardRoot, col0, new Vector2(125, 70), P(2), "Çift diz", () => { if (View != null) { Rack.ArrangePairs(View.okey); Selected = -1; RefreshRack(); } }, null, 24);
             showBtn = UiKit.Button("Show", boardRoot, col0, new Vector2(260, 70), P(3), "Göstergeyi göster", () => Act(OkeyNet.Show()), UiKit.Brass, 24);
             putBackBtn = UiKit.Button("PutBack", boardRoot, col0, new Vector2(260, 70), P(4), "Geri koy", () => Act(OkeyNet.PutBack()), null, 26);
+            stealBtn = UiKit.Button("Steal", boardRoot, col0, new Vector2(260, 70), P(5), "Taş çal", ToggleSteal, new Color(0.45f, 0.2f, 0.45f, 1), 24);
             accuseBtn = UiKit.Button("Accuse", boardRoot, new Vector2(0.5f, 0.62f), new Vector2(260, 90), new Vector2(0, 150), "Hile var!", () => { Act(OkeyNet.Accuse()); suspicious = false; }, new Color(0.7f, 0.1f, 0.1f, 1), 34);
             UiKit.Button("Leave", boardRoot, new Vector2(0, 1), new Vector2(160, 70), new Vector2(20, -20), "Kalk", Stand, null, 28);
 
             resultRoot = UiKit.Box("Result", safe, new Vector2(0.5f, 0.6f), new Vector2(900, 420), Vector2.zero, new Color(0.12f, 0.07f, 0.03f, 0.92f));
             resultText = UiKit.Text(resultRoot, "", 34);
 
+            watchRoot = UiKit.Box("Watching", safe, new Vector2(1, 0.5f), new Vector2(820, 330), new Vector2(-20, 120), new Color(0.12f, 0.07f, 0.03f, 0.88f));
+            watchText = UiKit.Text(UiKit.Box("Txt", watchRoot, new Vector2(0.5f, 1), new Vector2(800, 240), new Vector2(0, -5)), "", 24, TextAnchor.UpperLeft, UiKit.Cream);
+            UiKit.Button("Unwatch", watchRoot, new Vector2(0.5f, 0), new Vector2(360, 70), new Vector2(0, 10), "Seyretmeyi bırak", Unwatch, null, 28);
+            watchRoot.gameObject.SetActive(false);
+            replayRoot = UiKit.Box("Replay", safe, new Vector2(0, 1), new Vector2(620, 520), new Vector2(20, -220), new Color(0, 0, 0, 0.7f));
+            replayText = UiKit.Text(replayRoot, "", 22, TextAnchor.UpperLeft, UiKit.Cream);
+            replayRoot.gameObject.SetActive(false);
             errorText = UiKit.Text(UiKit.Box("Error", safe, new Vector2(0.5f, 1), new Vector2(1200, 80), new Vector2(0, -120), new Color(0.6f, 0.08f, 0.08f, 0.9f)), "", 32);
             errorText.transform.parent.gameObject.SetActive(false);
             lobbyRoot.gameObject.SetActive(false);

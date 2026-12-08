@@ -65,6 +65,7 @@ namespace Sokak.Tests.Editor
             StringAssert.Contains("VapurIskele", kahve);
             StringAssert.Contains("Activities", kahve);
             StringAssert.Contains("QuickChat", kahve);
+            StringAssert.Contains("m_Name: Profile", kahve);
         }
 
         [Test]

@@ -225,3 +225,11 @@
 - Tests: Unity EditMode 85/85, PlayMode 10/10 (+1 ignored shots) incl. a real tavla move, çay ordered and paid, quick chat and emote heard, against the local server. Milyoner untouched.
 - Not uploaded to TestFlight: goes with U5 (batching rule).
 - Next: U5 profile and UI (taş çalma, seyirci, replay, board quick-chat), then TestFlight with U4+U5.
+
+## Unity M5 profile and table UI (2026-12-08)
+- Okey board: taş çalma (101, once per hand: pick a tile, tap the right/across pile), seyirci panel for running tables, el sonu tekrarı (finisher, melds, last moves) for players and spectators; quick chat works over the board.
+- Profile panel behind the money button: level/title, matches, today's missions (Istanbul day), "Veresiye iste" under 50 ₺.
+- Turkish number endings for "Masa N'e otur / N'i seyret" (the old text was wrong for 2, 6, 7, 9).
+- `run-tests.ps1 -Filter <name>` runs one test.
+- Tests: Unity EditMode 100/100, PlayMode 11/11 (+1 ignored shots); the new PlayMode test plays 101 turns against bots on the local server until it can steal and checks the swap. No server changes.
+- Next: TestFlight with U4+U5 (build 1005), then U6 art and performance.

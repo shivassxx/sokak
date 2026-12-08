@@ -91,5 +91,52 @@ namespace Sokak.Tests.Runtime
             ui.Stand();
             yield return Wait(() => ui.TableIndex < 0, 5, "could not stand up");
         }
+
+        [UnityTest]
+        public IEnumerator A101TileTheftThroughTheBoard()
+        {
+            yield return Seated("Hırsız");
+            ui.ChooseBet(0);
+            ui.ChooseVariant("101");
+            yield return Wait(() => ui.Table.variant == "101", 3, "variant not set");
+            ui.StartWithBots();
+            yield return Wait(() => ui.Table.status == "playing" && ui.View != null && ui.Hand.Count >= 21, 5, "no deal");
+            float until = Time.realtimeSinceStartup + 120;
+            bool stole = false;
+            while (!stole && Time.realtimeSinceStartup < until)
+            {
+                yield return Wait(() => ui.MyTurn || ui.Table.status != "playing", 60, "my turn never came");
+                if (ui.Table.status != "playing") break;
+                if (ui.DrawPhase)
+                {
+                    int n = ui.Hand.Count;
+                    ui.TapDeck();
+                    yield return Wait(() => ui.PlayPhase && ui.Hand.Count == n + 1, 5, "draw did not arrive");
+                }
+                var tile = ui.Hand.First(t => !Sokak.Okey.OkeyRules.IsJoker(t, ui.View.okey));
+                int target = new[] { (ui.Seat + 1) % 4, (ui.Seat + 2) % 4 }.Where(s => ui.CanStealFrom(s)).DefaultIfEmpty(-1).First();
+                if (target >= 0)
+                {
+                    int top = ui.View.TopDiscard(target);
+                    ui.TapSlot(ui.Rack.IndexOf(tile));
+                    ui.ToggleSteal();
+                    Assert.IsTrue(ui.StealMode, "steal mode did not start");
+                    ui.TapPile(target);
+                    yield return Wait(() => ui.View.stealUsed[ui.Seat] && ui.Hand.Contains(top), 5, "the theft was not applied");
+                    Assert.AreEqual(tile, ui.View.TopDiscard(target), "my tile now lies on their pile");
+                    stole = true;
+                    tile = ui.Hand.First(t => t != top && !Sokak.Okey.OkeyRules.IsJoker(t, ui.View.okey));
+                }
+                ui.TapSlot(ui.Rack.IndexOf(tile));
+                int before = ui.Hand.Count, done = ui.View.turnsDone[ui.Seat];
+                ui.Discard();
+                yield return Wait(() => ui.Hand.Count == before - 1, 5, "discard was not applied: " + ui.LastError);
+                // the hand arrives before the table view: wait until the view has my turn done
+                yield return Wait(() => ui.View.turnsDone[ui.Seat] > done || ui.Table.status != "playing", 5, "turn did not end");
+            }
+            Assert.IsTrue(stole, "never had a pile to steal from");
+            ui.Stand();
+            yield return Wait(() => ui.TableIndex < 0, 5, "could not stand up");
+        }
     }
 }
