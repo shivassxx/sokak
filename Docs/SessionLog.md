@@ -201,3 +201,10 @@
 - iOS Xcode export works on Windows (947 MB, 222 MB tarball). CI: `unity-ios-testflight.yml` (see Decisions: export on the VDS).
 - Next: the user adds the `UNITY_IOS_EXPORT_URL` secret; run the workflow; check build 1001 in TestFlight shows "kişi kahvede". Then M2 (world and walking).
 - Run #1 of `unity-ios-testflight.yml` succeeded: Unity build 1001 reached TestFlight after the user answered the export-compliance question and added it to "Ekip". **Verified on the user's iPhone: the boot screen shows "1 kişi kahvede"** (live server, wss). Unity M1 done.
+
+## Unity M2 world and walking (2026-12-08)
+- World exported from `packages/shared` and built as a blockout (hall, terrace, street, sahil, pier, sea). C# physics port matches the TS golden traces.
+- Local player predicted and reconciled against the server. Other players are interpolated 100 ms behind, with name plates. Joystick, Koş button, orbit camera and player count are in the safe area.
+- Tests: EditMode 48/48, PlayMode 6/6 against the local server. The real server moves the player out of the hall door, and a second client sees them and is drawn. The vitest shared suite is 65/65. Screenshots of the live scene: `apps/unity/Logs/shots/play-*.png` (not committed).
+- The iOS export still succeeds. **Not uploaded to TestFlight:** uploads go with M3 (the user's batching rule).
+- Next: U3 okey at a table, then TestFlight with M2+M3.

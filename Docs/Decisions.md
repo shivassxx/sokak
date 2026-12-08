@@ -306,3 +306,13 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 - The app icon is the Capacitor app's 1024 px icon until new art exists.
 - The Unity export sets `ITSAppUsesNonExemptEncryption = false` (only HTTPS/WSS) via `IosPostProcess`; without it TestFlight held build 1001 at "Missing Compliance". The workflow fails if the key is missing.
 - **TestFlight in batches (user, 2026-12-08):** Unity builds go to TestFlight after every two finished milestones (M2+M3, M4+M5, M6), not after each one, unless the user asks. Milestones are still tested, committed and pushed on their own.
+
+## Unity M2: world and walking (2026-12-08)
+- **One world source:** `pnpm gen:unity-world` (`packages/shared/src/exportUnity.ts`) exports `KAHVE_OBJECTS` and the key points to `apps/unity/Assets/Resources/World/kahve.json`; the Unity blockout and colliders are built from it. Re-run it whenever `kahve.ts` changes.
+- **Physics port:** `KPhysics` is a line-by-line C# port of `physics.ts`, used for client prediction exactly like the web. The same script writes golden traces (wall, tables, sprint until tired, ledge jump, bench step, car slide) that the C# port must match within 1e-6.
+- **Coordinates:** simulation and network use the web's right-handed coordinates. Unity draws them with **z negated** (`WebSpace`), otherwise the world would be mirrored. Web yaw → Unity rotation `-yaw`.
+- **Characters are capsules** with name plates until M6. Bots are labelled "(bot)": the legacy font has no emoji.
+- **Vapur riders are hidden** until M4 (their snapshot positions are deck-local).
+- **No Cinemachine:** the Unity-bundled version is 2.10 (old API). A small orbit `FollowCamera` is enough and has no dependency. Input System 1.20.1 only, with the on-screen stick driving a virtual gamepad.
+- The project now has a mobile URP asset (`Assets/Settings/SokakURP.asset`: shadows 30 m, 2x MSAA, no HDR). Without it, URP materials rendered magenta.
+- Batchmode screenshots work on the GPU-less VDS (software D3D12): `Shots.Capture` for the static scene, `ShotTests` for the live scene.
