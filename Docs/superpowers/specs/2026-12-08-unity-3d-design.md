@@ -6,7 +6,7 @@ Date: 2026-12-08. Status: draft, waiting for the user's approval.
 The user wants the game rebuilt as a real Unity game, not the web game inside an app shell (the Capacitor app on TestFlight today). Players walk their own 3D character around an Üsküdar evening scene and do what they like there. They play 101 Okey and tavla at the kıraathane, take the vapur, shop at the market, and sit on the sahil with tea. The Capacitor app felt "web"; this should feel like a native mobile game.
 
 ## Goals (v1)
-- A Unity 6.3 LTS game for iOS, shipped through TestFlight as a **separate app**. Name "Sokak Okey 3D" and bundle id `com.shivassai.sokak3d` (my call; the user can rename).
+- A Unity 6.3 LTS game for iOS, shipped as the next build of the **existing App Store app "Sokak Okey"** (bundle id `com.shivassai.sokakokey`). It replaces the Capacitor build in TestFlight. The user decided this on 2026-12-08, to keep one app and the API key and secrets already set up.
 - A shared 3D world. Every player has a character, walks it with an on-screen joystick, and sees the others moving in real time.
 - Activities in v1:
   - 101 Okey at a table
@@ -37,11 +37,11 @@ The user wants the game rebuilt as a real Unity game, not the web game inside an
 - iOS builds run on GitHub Actions macOS runners. The App Store Connect Admin API key is already in secrets. TestFlight group "Ekip" has automatic distribution.
 - The user tests on an iPhone through TestFlight. I verify with batchmode tests, editor screenshots and headless network clients.
 - Assets must be CC0 or commercial-friendly and recorded in `Docs/ThirdPartyAssets.md`.
-- The Unity license is the user's (Unity Personal). The user signs in and adds the license secrets.
+- The Unity license is the user's (Unity Personal). The user signs in on the VDS and adds the license secrets for CI once.
 - Apple review:
-  - The age rating may rise because of simulated gambling.
+  - Simulated gambling and the virtual cigarettes raise the age rating, likely to 17+/18+. The user accepts this: the game is not aimed at 12-year-olds (2026-12-08).
   - If voice chat comes later, it needs report and block.
-  - **No virtual cigarettes in the Unity version** (my call, to keep the age rating low).
+  - **Virtual cigarettes stay** (user, 2026-12-08): cosmetic, opt-in, with the same health warning as the web.
 
 ## Approaches considered
 1. **Unity client plus the existing Colyseus server unchanged.** Picked by the user.
