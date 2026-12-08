@@ -31,34 +31,37 @@ public KTable() { }
 		[Type(4, "boolean")]
 		public bool partners = default(bool);
 
-		[Type(5, "uint8")]
-		public byte turnSecs = default(byte);
+		[Type(5, "string")]
+		public string variant = default(string);
 
 		[Type(6, "uint8")]
+		public byte turnSecs = default(byte);
+
+		[Type(7, "uint8")]
 		public byte handNo = default(byte);
 
-		[Type(7, "array", typeof(ArraySchema<string>), "string")]
+		[Type(8, "array", typeof(ArraySchema<string>), "string")]
 		public ArraySchema<string> seats = null;
 
-		[Type(8, "string")]
+		[Type(9, "string")]
 		public string hostId = default(string);
 
-		[Type(9, "array", typeof(ArraySchema<int>), "int32")]
+		[Type(10, "array", typeof(ArraySchema<int>), "int32")]
 		public ArraySchema<int> totals = null;
 
-		[Type(10, "uint32")]
+		[Type(11, "uint32")]
 		public uint pot = default(uint);
 
-		[Type(11, "float64")]
+		[Type(12, "float64")]
 		public double turnEndsAt = default(double);
 
-		[Type(12, "string")]
+		[Type(13, "string")]
 		public string view = default(string);
 
-		[Type(13, "string")]
+		[Type(14, "string")]
 		public string lastHand = default(string);
 
-		[Type(14, "string")]
+		[Type(15, "string")]
 		public string lastMatch = default(string);
 	}
 }

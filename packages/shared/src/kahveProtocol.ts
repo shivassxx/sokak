@@ -221,6 +221,8 @@ export interface TableConfigMsg {
   mode?: unknown;
   /** okey: turn seconds, one of TURN_OPTIONS */
   turn?: unknown;
+  /** okey: '101' (101 Okey) | 'okey' (normal okey, always tekli) */
+  variant?: unknown;
   /** tavla: match length */
   points?: unknown;
 }
@@ -238,7 +240,9 @@ export type OkeyAction =
   | { t: 'deckEmpty' }
   | { t: 'steal'; tile: number; pile: number }
   | { t: 'accuse' }
-  | { t: 'show' };
+  | { t: 'show' }
+  /** normal okey: put this tile down and finish */
+  | { t: 'finish'; tile: number };
 
 /** Public table view (JSON in the schema). */
 export interface TableView {
@@ -261,6 +265,8 @@ export interface TableView {
   turnsDone: number[];
   /** eşli 101 (seats 0+2 vs 1+3) */
   partners?: boolean;
+  /** '101' or normal 'okey' (missing = '101') */
+  variant?: '101' | 'okey';
 }
 
 export interface HandResultView {
@@ -354,6 +360,8 @@ export interface KTableView {
   hands: number;
   /** eşli 101 (partners opposite each other) */
   partners: boolean;
+  /** '101' or normal 'okey' (missing on old servers = '101') */
+  variant?: '101' | 'okey';
   /** turn time in seconds (TURN_OPTIONS) */
   turnSecs: number;
   handNo: number;

@@ -52,6 +52,8 @@ export class KTable extends Schema {
   @type('uint8') hands = 1;
   /** eşli 101: seats 0+2 vs 1+3 */
   @type('boolean') partners = false;
+  /** '101' = 101 Okey, 'okey' = normal okey (tekli only) */
+  @type('string') variant = '101';
   /** turn time in seconds (TURN_OPTIONS) */
   @type('uint8') turnSecs = TURN_SECONDS;
   @type('uint8') handNo = 0;

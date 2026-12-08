@@ -1189,6 +1189,17 @@ export function KahveScreen({ room, onLeave, reconnecting }: Props) {
           </ul>
           <h3 className="settings-title">Masa ayarları</h3>
           <div className="field">
+            <span>Oyun türü</span>
+            <div className="chips">
+              {(['101', 'okey'] as const).map((v) => (
+                <button key={v} disabled={!isHost} className={`chip ${(myTable.variant || '101') === v ? 'on' : ''}`} onClick={() => room.send(KMSG.tableConfig, { variant: v })}>
+                  {v === '101' ? '101 Okey' : 'Normal Okey'}
+                </button>
+              ))}
+            </div>
+          </div>
+          {myTable.variant === 'okey' && <p className="hint">14 taş, yere per açılmaz. Elindeki 14 taş per ya da 7 çift olunca bir taşı kapatıp bitirirsin.</p>}
+          <div className="field" hidden={myTable.variant === 'okey'}>
             <span>Oyun</span>
             <div className="chips">
               {(['tekli', 'esli'] as const).map((m) => (
@@ -1231,7 +1242,7 @@ export function KahveScreen({ room, onLeave, reconnecting }: Props) {
           </div>
           {!isHost && (
             <p className="hint">
-              {myTable.partners ? 'Eşli' : 'Tekli'} · {myTable.hands} el · {turnLabel(myTable.turnSecs)} · {myTable.bet ? `${myTable.bet} ₺` : 'bahissiz'}
+              {myTable.variant === 'okey' ? 'Normal Okey' : '101'} · {myTable.partners ? 'Eşli' : 'Tekli'} · {myTable.hands} el · {turnLabel(myTable.turnSecs)} · {myTable.bet ? `${myTable.bet} ₺` : 'bahissiz'}
             </p>
           )}
           {isHost ? (

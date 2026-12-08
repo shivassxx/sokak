@@ -144,6 +144,8 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
   const name = (s: number) => seatPlayer(s)?.name ?? '—';
   // eşli: seats 0+2 vs 1+3
   const partners = !!table.partners;
+  // normal okey: no melds on the table, finish from the hand ("Bitir")
+  const normal = view?.variant === 'okey';
   const partnerSeat = (mySeat + 2) % 4;
   const teamTotal = (k: number) => table.totals[k]! + table.totals[k + 2]!;
   const teamLabel = (k: number) => (k === mySeat % 2 && !spectator ? `${TEAM_NAMES[k]} (siz)` : TEAM_NAMES[k]!);
@@ -501,7 +503,7 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
           El {table.handNo}/{table.hands}
         </span>
         <span>
-          {partners ? '👥 Eşli' : 'Tekli'} · {turnLabel(table.turnSecs)}
+          {normal ? 'Okey' : '101'} · {partners ? '👥 Eşli' : 'Tekli'} · {turnLabel(table.turnSecs)}
         </span>
         {partners && table.handNo > 1 && (
           <span>
@@ -607,12 +609,12 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
           <button className="btn small" onClick={() => setRack(arrangePairs(hand, ctx))} title="Çiftleri yan yana diz">
             Çift diz
           </button>
-          {plan && plan.mode && playPhase && (opened || (plan.mode === 'series' ? plan.points >= 101 : plan.pairs >= 5)) && (
+          {!normal && plan && plan.mode && playPhase && (opened || (plan.mode === 'series' ? plan.points >= 101 : plan.pairs >= 5)) && (
             <button className="btn small primary glow" onClick={openHand}>
               {opened ? 'Per indir' : plan.mode === 'series' ? `Elini aç (${plan.points})` : `Çiftle aç (${plan.pairs})`}
             </button>
           )}
-          {playPhase && layable.length > 0 && hand.length > 1 && (
+          {!normal && playPhase && layable.length > 0 && hand.length > 1 && (
             <button className="btn small primary glow" onClick={() => setAutoLay(true)} title="Yerdeki perlere uyan taşlarını tek tek işler">
               Uyanları işle ({layable.length})
             </button>
@@ -622,12 +624,17 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
               Seçili taşı at
             </button>
           )}
+          {normal && playPhase && sel !== null && (
+            <button className="btn small primary glow" onClick={() => (send({ t: 'finish', tile: sel }), setSel(null))} title="Seçili taşı kapalı koy, kalan 14 taş per ya da 7 çift olmalı">
+              Bitir
+            </button>
+          )}
           <button className="btn small" onClick={hint101} title="Ne yapacağını söyler">
             💡 İpucu
           </button>
           {canShow && (
-            <button className="btn small primary glow" onClick={() => send({ t: 'show' })} title="İlk sıranda göstergenin eşini gösterirsen 101 puan düşer">
-              Göstergeyi göster (−101)
+            <button className="btn small primary glow" onClick={() => send({ t: 'show' })} title="İlk sıranda göstergenin eşini gösterirsen puan düşer">
+              Göstergeyi göster ({normal ? '−1' : '−101'})
             </button>
           )}
           {onChat && phrases.length > 0 && (
@@ -651,10 +658,10 @@ export function OkeyBoard({ game, table, view, players, mySeat, hand, takenTile,
             <div className="more-menu" onClick={() => setMore(false)}>
               {takenTile !== null && myTurn && <button onClick={() => send({ t: 'putBack' })}>↩ Aldığın taşı geri koy</button>}
               {drawPhase && view.deck === 0 && <button onClick={() => send({ t: 'deckEmpty' })}>Deste bitti, eli kapat</button>}
-              {playPhase && !view.stealUsed[mySeat] && (
+              {!normal && playPhase && !view.stealUsed[mySeat] && (
                 <button onClick={() => setStealMode((m) => !m)}>🤫 {stealMode ? 'Çalmaktan vazgeç' : 'Taş çal (elde bir kez)'}</button>
               )}
-              <button onClick={() => send({ t: 'accuse' })}>👀 Hile var! (6 sn içinde)</button>
+              {!normal && <button onClick={() => send({ t: 'accuse' })}>👀 Hile var! (6 sn içinde)</button>}
               <button onClick={() => setHelp(true)}>❔ Nasıl oynanır?</button>
               <button onClick={onStand}>Masadan kalk</button>
             </div>

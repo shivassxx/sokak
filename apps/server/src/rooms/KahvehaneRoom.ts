@@ -92,7 +92,7 @@ import { ACC_ALL, accMask, accIndex, accessoryById, accessoryForAch, sanitizeWea
 import { festivalById, festivalKey, type FestivalId, type FriendReqMsg } from '@sokak/shared';
 import { TOUR_BREAK_MS, TOUR_FEES, TOUR_HANDS, TOUR_SIZE, tourPrizes, tourRanking, type TourEntrant, type TourPhase, type TourView } from '@sokak/shared';
 import { ACH_MSG, inHall, isTvStream, tvMatchAt, type AchCounter, type AchUnlockMsg } from '@sokak/shared';
-import { OkeyGame, botAction, partnerOf, potShares, teamOf, teamTotals, type OkeyEvent, type Result } from '@sokak/okey';
+import { OkeyGame, botAction, type Variant, partnerOf, potShares, teamOf, teamTotals, type OkeyEvent, type Result } from '@sokak/okey';
 import { MATCH_LENGTHS, TavlaMatch, autoTurn, botStep, type Result as TavlaResult, type Side, type TavlaEvent } from '@sokak/tavla';
 import { KPlayer, KTable, KahveState, TTable } from './kahveSchema';
 import { generateRoomId } from '../roomId';
@@ -641,6 +641,7 @@ export class KahvehaneRoom extends Room<KahveState> {
     t.bet = 0;
     t.hands = hands;
     t.partners = false;
+    t.variant = '101';
     t.hostId = [...t.seats].find((x) => x && this.isHuman(x)) ?? '';
     rt.tour = true;
     t.pot = 0;
@@ -1121,7 +1122,10 @@ export class KahvehaneRoom extends Room<KahveState> {
     if (t.hostId !== id || t.status !== 'open') return;
     if ((BET_OPTIONS as readonly number[]).includes(Number(m?.bet))) t.bet = Number(m.bet);
     if ((HAND_OPTIONS as readonly number[]).includes(Number(m?.hands))) t.hands = Number(m.hands);
+    if (m?.variant === '101' || m?.variant === 'okey') t.variant = m.variant;
     if (m?.mode === 'tekli' || m?.mode === 'esli') t.partners = m.mode === 'esli';
+    // eşli is a 101 house rule
+    if (t.variant === 'okey') t.partners = false;
     if (TURN_OPTIONS.some((o) => o.secs === Number(m?.turn))) t.turnSecs = Number(m.turn);
   }
 
@@ -1150,7 +1154,7 @@ export class KahvehaneRoom extends Room<KahveState> {
   private dealHand(ti: number): void {
     const t = this.state.tables[ti]!;
     const rt = this.runtime[ti]!;
-    rt.game = new OkeyGame(rt.dealer, this.cls.rng, { partners: t.partners });
+    rt.game = new OkeyGame(rt.dealer, this.cls.rng, { partners: t.partners, variant: t.variant as Variant });
     rt.dealer = (rt.dealer + 1) % 4;
     t.handNo++;
     t.status = 'playing';
@@ -1278,6 +1282,9 @@ export class KahvehaneRoom extends Room<KahveState> {
         break;
       case 'show':
         r = g.showGosterge(s);
+        break;
+      case 'finish':
+        r = g.finishHand(s, int(a.tile));
         break;
       default:
         return;
@@ -1783,6 +1790,9 @@ export class KahvehaneRoom extends Room<KahveState> {
         case 'show':
           r = g.showGosterge(s);
           break;
+        case 'finish':
+          r = g.finishHand(s, act.tile);
+          break;
         case 'open':
           r = g.open(s, act.groups);
           break;
@@ -1795,7 +1805,7 @@ export class KahvehaneRoom extends Room<KahveState> {
         case 'discard': {
           // now and then a bot tries its luck stealing from the player opposite
           const opp = g.partners ? (s + 1) % 4 : (s + 2) % 4;
-          if (pl?.isBot && !g.stealUsed[s] && g.topDiscard(opp) !== null && this.cls.rng() < 0.06) {
+          if (pl?.isBot && g.variant === '101' && !g.stealUsed[s] && g.topDiscard(opp) !== null && this.cls.rng() < 0.06) {
             r = g.steal(s, act.tile, opp, now);
             break;
           }
