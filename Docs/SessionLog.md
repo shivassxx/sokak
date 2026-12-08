@@ -233,3 +233,4 @@
 - `run-tests.ps1 -Filter <name>` runs one test.
 - Tests: Unity EditMode 100/100, PlayMode 11/11 (+1 ignored shots); the new PlayMode test plays 101 turns against bots on the local server until it can steal and checks the swap. No server changes.
 - Next: TestFlight with U4+U5 (build 1005), then U6 art and performance.
+- Run #5 of `unity-ios-testflight.yml` succeeded: Unity build 1005 (U4+U5) uploaded to TestFlight.
