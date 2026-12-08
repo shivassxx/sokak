@@ -57,6 +57,7 @@ jobs:
         run: |
           BUILD_NUMBER=$((1000 + GITHUB_RUN_NUMBER))
           /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BUILD_NUMBER" "$XC/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :ITSAppUsesNonExemptEncryption" "$XC/Info.plist" || { echo "::error::ITSAppUsesNonExemptEncryption missing: re-run publish-ios-export.ps1"; exit 1; }
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$XC/Info.plist" || true
 
       - name: Write the App Store Connect API key
