@@ -6,6 +6,10 @@ namespace Sokak.World
     /// The realistic avatars replace it in M6.</summary>
     public class PlayerView : MonoBehaviour
     {
+        /// <summary>URP material in Resources (created by ProjectSetup), so it ships in the player build.</summary>
+        public const string MaterialPath = "Materials/Character";
+        static Material baseMaterial;
+
         public TextMesh Plate { get; private set; }
         Renderer body;
 
@@ -14,16 +18,22 @@ namespace Sokak.World
             var root = new GameObject(local ? "LocalPlayer" : "Player " + name);
             var v = root.AddComponent<PlayerView>();
             var cap = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            Object.Destroy(cap.GetComponent<Collider>());
+            Gone(cap.GetComponent<Collider>());
             cap.transform.SetParent(root.transform, false);
             cap.transform.localPosition = new Vector3(0, 0.9f, 0);
             cap.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
             v.body = cap.GetComponent<Renderer>();
+            if (baseMaterial == null) baseMaterial = Resources.Load<Material>(MaterialPath);
             var nose = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.Destroy(nose.GetComponent<Collider>());
+            Gone(nose.GetComponent<Collider>());
             nose.transform.SetParent(root.transform, false);
             nose.transform.localPosition = new Vector3(0, 1.5f, 0.35f);
             nose.transform.localScale = new Vector3(0.15f, 0.1f, 0.2f);
+            if (baseMaterial != null)
+            {
+                v.body.sharedMaterial = baseMaterial;
+                nose.GetComponent<Renderer>().sharedMaterial = baseMaterial;
+            }
             var plate = new GameObject("Name", typeof(TextMesh));
             plate.transform.SetParent(root.transform, false);
             plate.transform.localPosition = new Vector3(0, 2.15f, 0);
@@ -38,10 +48,22 @@ namespace Sokak.World
             return v;
         }
 
+        static void Gone(Object o)
+        {
+            if (Application.isPlaying) Destroy(o);
+            else DestroyImmediate(o);
+        }
+
         public void SetLook(string name, Color color)
         {
             Plate.text = name;
-            if (body != null) body.material.color = color;
+            if (body == null) return;
+            // a property block, not a material copy (no leaked instances, works in edit mode)
+            var block = new MaterialPropertyBlock();
+            body.GetPropertyBlock(block);
+            block.SetColor("_BaseColor", color);
+            block.SetColor("_Color", color);
+            body.SetPropertyBlock(block);
         }
 
         void LateUpdate()

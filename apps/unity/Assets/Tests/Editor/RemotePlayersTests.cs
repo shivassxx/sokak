@@ -39,11 +39,12 @@ namespace Sokak.Tests.Editor
         }
 
         [Test]
-        public void AboardPlayerIsHidden()
+        public void AboardPlayerIsMarkedForTheDeck()
         {
             var r = new RemotePlayers();
             r.Push(0, new[] { P("a", 0, 0, 8) });
-            Assert.IsFalse(r.Sample(0)["a"].visible);
+            Assert.IsTrue(r.Sample(0)["a"].aboard);
+            Assert.IsTrue(r.Sample(0)["a"].visible);
         }
 
         [Test]

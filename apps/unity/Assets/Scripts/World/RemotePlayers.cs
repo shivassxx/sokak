@@ -8,8 +8,9 @@ namespace Sokak.World
     public struct RemotePose
     {
         public double x, y, z, yaw;
-        /// <summary>false while riding the vapur (deck coordinates; drawn from M4 on)</summary>
         public bool visible;
+        /// <summary>riding the vapur: x, z, yaw are deck-local</summary>
+        public bool aboard;
         public bool seated;
     }
 
@@ -72,7 +73,8 @@ namespace Sokak.World
                     y = a.s.y + (b.s.y - a.s.y) * k,
                     z = a.s.z + (b.s.z - a.s.z) * k,
                     yaw = a.s.yaw + Wrap(b.s.yaw - a.s.yaw) * k,
-                    visible = !b.s.Aboard,
+                    visible = true,
+                    aboard = b.s.Aboard,
                     seated = b.s.Seated,
                 };
             }
@@ -101,5 +103,7 @@ namespace Sokak.World
         }
 
         public double RenderTime(double localMs) => localMs + offset - RemotePlayers.DelayMs;
+        /// <summary>Server epoch ms now (the vapur timeline); null before the first snapshot.</summary>
+        public double? Now(double localMs) => set ? localMs + offset : (double?)null;
     }
 }

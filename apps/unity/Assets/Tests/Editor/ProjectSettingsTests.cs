@@ -61,6 +61,8 @@ namespace Sokak.Tests.Editor
             StringAssert.Contains("Hud", kahve);
             StringAssert.Contains("FollowCamera", kahve);
             StringAssert.Contains("OkeyTables", kahve);
+            StringAssert.Contains("TavlaTables", kahve);
+            StringAssert.Contains("VapurIskele", kahve);
         }
 
         [Test]

@@ -75,8 +75,27 @@ namespace Sokak.Editor
             okey.Session = session;
             okey.Cam = follow;
             okey.Hud = hud;
+            var tavla = new GameObject("TavlaTables").AddComponent<Sokak.UI.TavlaTableUi>();
+            tavla.Session = session;
+            tavla.Cam = follow;
+            okey.Tavla = tavla;
+            var vapur = new GameObject("VapurIskele");
+            vapur.AddComponent<Sokak.World.VapurView>().Session = session;
+            vapur.AddComponent<Sokak.UI.VapurUi>().Session = session;
             NewEventSystem();
             EditorSceneManager.SaveScene(scene, KahveScene);
+        }
+
+        /// <summary>The characters' material lives in Resources: PlayerView loads it at runtime.</summary>
+        static void CharacterMaterial()
+        {
+            const string dir = "Assets/Resources/Materials";
+            var path = $"{dir}/Character.mat";
+            if (AssetDatabase.LoadAssetAtPath<Material>(path) != null) return;
+            System.IO.Directory.CreateDirectory(dir);
+            var m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { color = Color.white };
+            m.SetFloat("_Smoothness", 0.3f);
+            AssetDatabase.CreateAsset(m, path);
         }
 
         static Material MaterialFor(string key)
@@ -156,6 +175,7 @@ namespace Sokak.Editor
             PlayerSettings.bundleVersion = "1.0";
             SetIcon();
             SetupUrp();
+            CharacterMaterial();
             SetInputSystemOnly();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);

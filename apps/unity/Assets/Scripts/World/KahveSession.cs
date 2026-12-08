@@ -30,6 +30,11 @@ namespace Sokak.World
         /// <summary>The HUD/camera input (Task 6); null = stand still.</summary>
         public Func<MoveInput> InputSource;
         public event Action<Snapshot> SnapshotReceived;
+        /// <summary>The vapur now (server clock).</summary>
+        public VapurState Boat { get; private set; } = Vapur.State(0);
+        public bool Aboard => Predictor?.Deck != null;
+        /// <summary>Server epoch ms now (local clock until the first snapshot).</summary>
+        public double ServerNow => clock.Now(NowMs) ?? DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
         Transform localView;
         public readonly RemotePlayers Remotes = new RemotePlayers();
@@ -69,11 +74,17 @@ namespace Sokak.World
             if (s.me != null)
             {
                 LastServerMe = s.me;
-                // riding the vapur (deck coordinates follow the body): the vapur comes in M4
-                if (s.me.Length <= 8)
+                if (Predictor == null) Predictor = new Predictor(World, new Body { x = s.me[0], y = s.me[1], z = s.me[2], vy = s.me[3], onGround = s.me[4] == 1, stamina = s.me[5], tired = s.me[6] == 1 });
+                if (s.me.Length > 9)
                 {
-                    if (Predictor == null) Predictor = new Predictor(World, new Body { x = s.me[0], y = s.me[1], z = s.me[2], vy = s.me[3], onGround = s.me[4] == 1, stamina = s.me[5], tired = s.me[6] == 1 });
-                    else Predictor.Reconcile(s.ack, s.me);
+                    // riding the vapur: [.., deckX, deckZ]
+                    Predictor.MirrorBody(s.me);
+                    Predictor.ReconcileDeck(s.ack, s.me[8], s.me[9], Facing, Boat.yaw);
+                }
+                else
+                {
+                    if (Predictor.Deck != null) Predictor.LeaveDeck();
+                    Predictor.Reconcile(s.ack, s.me);
                 }
             }
             SnapshotReceived?.Invoke(s);
@@ -96,13 +107,23 @@ namespace Sokak.World
 
         void Update()
         {
+            Boat = Vapur.State(ServerNow);
             DrawRemotes();
             if (Predictor == null || Room == null) return;
             Predictor.Frozen = Seated();
             var input = InputOverride != null ? InputOverride() : InputSource != null ? InputSource() : default;
-            if (Math.Sqrt(input.mx * input.mx + input.mz * input.mz) > 0.1) Facing = WebSpace.FacingOf(input.mx, input.mz);
-            foreach (var (seq, inp) in Predictor.Advance(Time.deltaTime, input))
-                _ = Room.Send(Msg.Input, InputMessage.ToDict(seq, inp, Facing));
+            if (Aboard)
+            {
+                foreach (var (seq, inp) in Predictor.Advance(Time.deltaTime, input, Boat.yaw))
+                    _ = Room.Send(Msg.Input, InputMessage.ToDict(seq, inp, Predictor.DeckFacing));
+                Facing = Predictor.DeckFacing + Boat.yaw;
+            }
+            else
+            {
+                if (Math.Sqrt(input.mx * input.mx + input.mz * input.mz) > 0.1) Facing = WebSpace.FacingOf(input.mx, input.mz);
+                foreach (var (seq, inp) in Predictor.Advance(Time.deltaTime, input))
+                    _ = Room.Send(Msg.Input, InputMessage.ToDict(seq, inp, Facing));
+            }
             DrawLocal();
         }
 
@@ -112,6 +133,12 @@ namespace Sokak.World
             get
             {
                 var a = Math.Min(1, Predictor.Alpha);
+                if (Predictor.Deck is DeckPos d)
+                {
+                    var pd = Predictor.PrevDeck;
+                    var w = Vapur.DeckToWorld(Boat, pd.x + (d.x - pd.x) * a, pd.z + (d.z - pd.z) * a);
+                    return WebSpace.ToUnity(w.x, w.y, w.z);
+                }
                 var p = Predictor.Previous; var b = Predictor.Body;
                 return WebSpace.ToUnity(p.x + (b.x - p.x) * a, p.y + (b.y - p.y) * a, p.z + (b.z - p.z) * a);
             }
@@ -138,7 +165,12 @@ namespace Sokak.World
                 }
                 var p = kv.Value;
                 v.gameObject.SetActive(p.visible);
-                v.transform.SetPositionAndRotation(WebSpace.ToUnity(p.x, p.y, p.z), WebSpace.YawToUnity(p.yaw));
+                if (p.aboard)
+                {
+                    var w = Vapur.DeckToWorld(Boat, p.x, p.z);
+                    v.transform.SetPositionAndRotation(WebSpace.ToUnity(w.x, w.y, w.z), WebSpace.YawToUnity(p.yaw + Boat.yaw));
+                }
+                else v.transform.SetPositionAndRotation(WebSpace.ToUnity(p.x, p.y, p.z), WebSpace.YawToUnity(p.yaw));
             }
         }
 

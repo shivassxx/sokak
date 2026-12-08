@@ -24,6 +24,7 @@ namespace Sokak.UI
         public KahveSession Session;
         public FollowCamera Cam;
         public Hud Hud;
+        public TavlaTableUi Tavla;
 
         // ---------------------------------------------------------------- state (public for tests)
         public int TableIndex { get; private set; } = -1;
@@ -48,7 +49,7 @@ namespace Sokak.UI
 
         // ---------------------------------------------------------------- ui
         RectTransform walkRoot, lobbyRoot, boardRoot, resultRoot;
-        Button sitBtn;
+        Button sitBtn, tavlaBtn;
         Text lobbyTitle, lobbySeats, lobbyInfo, errorText, infoText, resultText;
         Button var101, varOkey, startBtn;
         readonly List<Button> betBtns = new List<Button>(), handBtns = new List<Button>();
@@ -65,6 +66,7 @@ namespace Sokak.UI
             if (Session == null) Session = FindFirstObjectByType<KahveSession>();
             if (Cam == null) Cam = FindFirstObjectByType<FollowCamera>();
             if (Hud == null) Hud = FindFirstObjectByType<Hud>();
+            if (Tavla == null) Tavla = FindFirstObjectByType<TavlaTableUi>();
             world = WorldData.Load();
             BuildUi();
             if (Cam != null) Cam.Override = SeatPose;
@@ -221,13 +223,14 @@ namespace Sokak.UI
             if (Table == null) View = null;
 
             string status = Table?.status;
-            walkRoot.gameObject.SetActive(Table == null);
+            bool walking = Table == null && (me == null || me.tavla < 0);
+            walkRoot.gameObject.SetActive(walking);
             lobbyRoot.gameObject.SetActive(status == "open");
             boardRoot.gameObject.SetActive(status != null && status != "open" && View != null);
             resultRoot.gameObject.SetActive(status == "between" || status == "result");
-            Hud?.SetWalking(Table == null);
+            Hud?.SetWalking(walking);
 
-            if (Table == null) UpdateWalk(me);
+            if (walking) UpdateWalk(me);
             else if (status == "open") UpdateLobby(room);
             else if (View != null) UpdateBoard(room);
             if (status == "between" || status == "result") UpdateResult(room);
@@ -256,6 +259,8 @@ namespace Sokak.UI
             int near = me != null && me.tavla < 0 && me.spot < 0 ? NearTable() : -1;
             sitBtn.gameObject.SetActive(near >= 0);
             if (near >= 0) UiKit.SetLabel(sitBtn, $"Masa {near + 1}'e otur");
+            int tav = Tavla != null && me != null && me.spot < 0 ? Tavla.NearTable() : -1;
+            tavlaBtn.gameObject.SetActive(tav >= 0 && near < 0);
         }
 
         string NameOf(Colyseus.ColyseusRoom<KahveState> room, int seat)
@@ -451,6 +456,7 @@ namespace Sokak.UI
             // walking: sit near a table, or a quick seat anywhere
             walkRoot = UiKit.Rect("Walk", safe, Vector2.zero, Vector2.one);
             sitBtn = UiKit.Button("Sit", walkRoot, new Vector2(0.5f, 0), new Vector2(420, 120), new Vector2(0, 80), "Masaya otur", () => Sit(NearTable()), UiKit.Brass, 40);
+            tavlaBtn = UiKit.Button("Tavla", walkRoot, new Vector2(0.5f, 0), new Vector2(420, 120), new Vector2(0, 80), "Tavla oyna", () => Tavla?.Sit(Tavla.NearTable()), UiKit.Brass, 40);
             UiKit.Button("Quick", walkRoot, new Vector2(1, 1), new Vector2(300, 100), new Vector2(-40, -30), "Hızlı masa", QuickSeat, UiKit.Wood, 34);
 
             // lobby: the host picks the game

@@ -9,6 +9,21 @@ namespace Sokak.Tests.Editor
     public class WorldTests
     {
         [Test]
+        public void CharactersUseAUrpMaterialThatShipsInTheBuild()
+        {
+            // the built-in default material of primitives is not in a URP player build (magenta on the phone)
+            Assert.IsNotNull(Resources.Load<Material>(PlayerView.MaterialPath), "Resources material missing");
+            var v = PlayerView.Create("Test", Color.red);
+            try
+            {
+                foreach (var r in v.GetComponentsInChildren<MeshRenderer>())
+                    if (r.GetComponent<TextMesh>() == null) // the name plate keeps the font's own text shader
+                        StringAssert.StartsWith("Universal Render Pipeline", r.sharedMaterial.shader.name, r.name);
+            }
+            finally { Object.DestroyImmediate(v.gameObject); }
+        }
+
+        [Test]
         public void LoadsAllObjects()
         {
             var raw = File.ReadAllText("Assets/Resources/World/kahve.json");
