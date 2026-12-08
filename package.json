@@ -8,6 +8,7 @@
     "build": "pnpm --filter @sokak/client --filter @sokak/server build",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
+    "gen:unity-world": "tsx packages/shared/scripts/exportUnity.ts",
     "start": "node apps/server/dist/index.js --prod",
     "check:size": "node scripts/check-size.mjs"
   },
