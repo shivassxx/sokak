@@ -1,0 +1,52 @@
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.Build;
+
+namespace Sokak.Tests.Editor
+{
+    public class ProjectSettingsTests
+    {
+        [Test]
+        public void BundleIdIsSokakOkey() =>
+            Assert.AreEqual("com.shivassai.sokakokey", PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.iOS));
+
+        [Test]
+        public void ProductNameIsSokakOkey() => Assert.AreEqual("Sokak Okey", PlayerSettings.productName);
+
+        [Test]
+        public void LandscapeOnly()
+        {
+            Assert.AreEqual(UIOrientation.AutoRotation, PlayerSettings.defaultInterfaceOrientation);
+            Assert.IsFalse(PlayerSettings.allowedAutorotateToPortrait);
+            Assert.IsFalse(PlayerSettings.allowedAutorotateToPortraitUpsideDown);
+            Assert.IsTrue(PlayerSettings.allowedAutorotateToLandscapeLeft);
+            Assert.IsTrue(PlayerSettings.allowedAutorotateToLandscapeRight);
+        }
+
+        [Test]
+        public void MinIos15() => Assert.AreEqual("15.0", PlayerSettings.iOS.targetOSVersionString);
+
+        [Test]
+        public void IphoneOnly() => Assert.AreEqual(iOSTargetDevice.iPhoneOnly, PlayerSettings.iOS.targetDevice);
+
+        [Test]
+        public void Il2cpp() =>
+            Assert.AreEqual(ScriptingImplementation.IL2CPP, PlayerSettings.GetScriptingBackend(NamedBuildTarget.iOS));
+
+        [Test]
+        public void BootIsTheOnlyScene()
+        {
+            var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
+            CollectionAssert.AreEqual(new[] { "Assets/Scenes/Boot.unity" }, scenes);
+        }
+
+        [Test]
+        public void KPlayerHasServerFields()
+        {
+            var t = typeof(Sokak.Net.State.KPlayer);
+            foreach (var f in new[] { "id", "name", "avatar", "money", "table", "seat", "tavla", "aboard" })
+                Assert.IsNotNull(t.GetField(f), f);
+        }
+    }
+}

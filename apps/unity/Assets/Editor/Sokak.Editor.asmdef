@@ -1,0 +1,6 @@
+﻿{
+  "name": "Sokak.Editor",
+  "rootNamespace": "Sokak.Editor",
+  "references": ["Sokak", "UnityEngine.UI"],
+  "includePlatforms": ["Editor"]
+}

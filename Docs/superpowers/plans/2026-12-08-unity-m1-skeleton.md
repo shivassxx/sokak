@@ -53,14 +53,14 @@
 **Files:**
 - Create: `apps/unity/` (URP project), `apps/unity/.gitignore`
 - Create: `apps/unity/Assets/Editor/BuildScript.cs`
-- Create: `apps/unity/Assets/Scripts/Net/Schema/*.cs` (generated)
-- Modify: `apps/server/package.json`. Add the script `"gen:unity-schema": "schema-codegen src/rooms/kahveSchema.ts --csharp --namespace Sokak.Net.Schema --output ../unity/Assets/Scripts/Net/Schema"`.
+- Create: `apps/unity/Assets/Scripts/Net/State/*.cs` (generated)
+- Modify: `apps/server/package.json`. Add the script `"gen:unity-schema": "schema-codegen src/rooms/kahveSchema.ts --csharp --namespace Sokak.Net.State --output ../unity/Assets/Scripts/Net/State"`.
 - Test: `apps/unity/Assets/Tests/Editor/ProjectSettingsTests.cs`, `SchemaTests.cs`
 
 **Interfaces:**
 - Produces:
   - `Sokak.Editor.BuildScript.ExportIOS()`: a static method for `-executeMethod`. It writes the Xcode project to `Builds/iOS`.
-  - Namespace `Sokak.Net.Schema` with `KahveState`, `KPlayer`, `KTable`, `TTable`.
+  - Namespace `Sokak.Net.State` with `KahveState`, `KPlayer`, `KTable`, `TTable`.
 
 - [ ] **Step 1:** Create the project: `Unity.exe -batchmode -quit -createProject apps/unity`, then add the URP package. The `.gitignore` follows the Global Constraints.
 - [ ] **Step 2: Write failing tests.**
