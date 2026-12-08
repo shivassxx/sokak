@@ -82,6 +82,8 @@ namespace Sokak.Editor
             var vapur = new GameObject("VapurIskele");
             vapur.AddComponent<Sokak.World.VapurView>().Session = session;
             vapur.AddComponent<Sokak.UI.VapurUi>().Session = session;
+            new GameObject("Activities").AddComponent<Sokak.UI.ActivityUi>().Session = session;
+            new GameObject("QuickChat").AddComponent<Sokak.UI.ChatUi>().Session = session;
             NewEventSystem();
             EditorSceneManager.SaveScene(scene, KahveScene);
         }

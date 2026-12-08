@@ -218,3 +218,10 @@
 - Next: iOS export + TestFlight (M2+M3, build 1003); then U4.
 - Run #3 of `unity-ios-testflight.yml` succeeded: Unity build 1003 (M2+M3) uploaded to TestFlight.
 - Build 1003 only contained the Boot scene (BuildScript hard-coded it since M1), so the phone stayed on "1 kişi kahvede". Fixed (export uses the build-settings scenes, test added); run #4 = build 1004.
+
+## Unity M4 activities (2026-12-08)
+- Tavla tables (C# move rules for highlighting, bet/match length, bot, tap-to-move board), the vapur (shared timeline ported and tested against tsx values, blockout boat, board/alight + timetable, deck-frame prediction, riders drawn on deck), market/simitçi/vapur çaycısı (buy, carry, use, drop), benches/stools/ledge, çaycı Rıza orders (me / table / everyone), quick chat (17 lines) and 4 emotes as bubbles.
+- Fixes: characters were magenta on device (default material not in URP player builds) → Resources URP material with a property block; edit-mode Destroy in PlayerView.
+- Tests: Unity EditMode 85/85, PlayMode 10/10 (+1 ignored shots) incl. a real tavla move, çay ordered and paid, quick chat and emote heard, against the local server. Milyoner untouched.
+- Not uploaded to TestFlight: goes with U5 (batching rule).
+- Next: U5 profile and UI (taş çalma, seyirci, replay, board quick-chat), then TestFlight with U4+U5.

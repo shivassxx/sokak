@@ -127,6 +127,13 @@ namespace Sokak.World
             DrawLocal();
         }
 
+        /// <summary>The drawn character of a player (the local one too); null if not drawn yet.</summary>
+        public PlayerView ViewOf(string id)
+        {
+            if (Room != null && id == Room.SessionId) return localView != null ? localView.GetComponent<PlayerView>() : null;
+            return views.TryGetValue(id, out var v) ? v : null;
+        }
+
         /// <summary>Where the local player is drawn this frame (Unity space).</summary>
         public Vector3 LocalPosition
         {

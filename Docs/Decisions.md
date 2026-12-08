@@ -338,4 +338,13 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
   - Hand-end and match results come from `lastHand` / `lastMatch`.
   - The camera looks over the table from the player's seat.
 - Not in the Unity board yet: taş çalma (the web has it), spectating, the hand replay and quick-chat at the table. These go to U5 (profile and UI).
+
+## Unity M4: activities (2026-12-08)
+- **Tavla:** C# copy of the tavla move rules only lights up legal targets; the server still checks every move. Host picks bet and match length (1/3/5), a bot fills the other seat; tap a checker, then a lit point (bar and "topla" buttons too). No legal move ends the turn by itself.
+- **Vapur:** the shared timeline (`packages/shared/src/vapur.ts`) is ported 1:1 and tested against tsx reference values, so the Unity boat lies exactly where the server's is. Riders walk in the deck frame with their own prediction/reconcile (same as the web); other riders are drawn on the deck. "Vapura bin" shows at the pier's sea end while it is docked, "İn" on board when it is back, with a timetable line near the pier and on deck. The boat is a primitive blockout until U6.
+- **Market / simitçi / vapur çaycısı:** a shop button appears within reach; the list shows names and prices; what you carry shows with its uses left, a verb (Ye / İç / Yak / Oku / Olta at) and "Bırak". The virtual-cigarette health note shows while holding the pack (the user's earlier rule).
+- **Benches, stools, sahil ledge:** "Banka otur" / "Tabureye otur" / "Sahil duvarına otur" near a free spot, "Kalk" to stand.
+- **Çaycı Rıza:** a "Çaycı" button opens MENU with "Bana" / "Masaya" / "Herkese" (herkese çay benden, the çay zinciri is the server's). Not on the vapur (the server refuses; buy from the vapur çaycısı instead).
+- **Quick chat and emotes:** the 17 QUICK_CHAT_OKEY lines (same indexes, the two emoji dropped because the UI font has none) and the 4 emotes, shown as a bubble over the speaker. No free text (child-safety rule).
+- Not yet in Unity: fishing feedback (bite/"Vurdu!"), gull dives, served-tea props and emote animations (U6 art), friends/tournaments/accessories (U5).
 - Server JSON strings (`KTable.view` etc.) are read with a small own `MiniJson` (no dependency on the SDK's internal serializer).

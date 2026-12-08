@@ -11,7 +11,10 @@ namespace Sokak.World
         static Material baseMaterial;
 
         public TextMesh Plate { get; private set; }
+        /// <summary>Speech bubble (quick chat, emotes) above the name plate.</summary>
+        public TextMesh Bubble { get; private set; }
         Renderer body;
+        float bubbleUntil;
 
         public static PlayerView Create(string name, Color color, bool local = false)
         {
@@ -45,6 +48,16 @@ namespace Sokak.World
             v.Plate.color = Color.white;
             v.SetLook(name, color);
             if (local) plate.SetActive(false);
+            var bubble = new GameObject("Bubble", typeof(TextMesh));
+            bubble.transform.SetParent(root.transform, false);
+            bubble.transform.localPosition = new Vector3(0, 2.55f, 0);
+            v.Bubble = bubble.GetComponent<TextMesh>();
+            v.Bubble.anchor = TextAnchor.MiddleCenter;
+            v.Bubble.alignment = TextAlignment.Center;
+            v.Bubble.characterSize = 0.07f;
+            v.Bubble.fontSize = 48;
+            v.Bubble.color = new Color(1f, 0.92f, 0.6f);
+            bubble.SetActive(false);
             return v;
         }
 
@@ -66,11 +79,24 @@ namespace Sokak.World
             body.SetPropertyBlock(block);
         }
 
+        /// <summary>Show a line over the head for a few seconds.</summary>
+        public void Say(string text, float seconds = 4)
+        {
+            Bubble.text = text;
+            Bubble.gameObject.SetActive(true);
+            bubbleUntil = Time.time + seconds;
+        }
+
         void LateUpdate()
         {
             // name plates face the camera
             var cam = Camera.main;
             if (cam != null && Plate.gameObject.activeSelf) Plate.transform.rotation = cam.transform.rotation;
+            if (Bubble.gameObject.activeSelf)
+            {
+                if (Time.time > bubbleUntil) Bubble.gameObject.SetActive(false);
+                else if (cam != null) Bubble.transform.rotation = cam.transform.rotation;
+            }
         }
     }
 }
