@@ -165,6 +165,7 @@ namespace Sokak.World
             lv.Seated = IsSeated(me);
             lv.SetHolding(me.holding);
             lv.SetFishing(me.fish);
+            lv.SetAccessories(me.acc);
         }
 
         void DrawRemotes()
@@ -190,6 +191,7 @@ namespace Sokak.World
                 v.Seated = IsSeated(kp);
                 v.SetHolding(kp.holding);
                 v.SetFishing(kp.fish);
+                v.SetAccessories(kp.acc);
                 v.gameObject.SetActive(p.visible);
                 if (p.aboard)
                 {

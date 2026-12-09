@@ -45,6 +45,26 @@ namespace Sokak.Tests.Runtime
             yield return null;
             Capture("Logs/shots/play-sea.png");
             cam.Orbit(180, 0);
+            // dolap: Şükrü buys a kasket and sunglasses (each goes on), I a moustache
+            foreach (var id in new[] { "kasket", "gunes" })
+            {
+                _ = other.Result.Send("accBuy", new System.Collections.Generic.Dictionary<string, object> { ["id"] = id });
+                yield return new WaitForSecondsRealtime(0.5f);
+                _ = other.Result.Send("accWear", new System.Collections.Generic.Dictionary<string, object> { ["id"] = id, ["on"] = true });
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+            _ = session.Room.Send("accBuy", new System.Collections.Generic.Dictionary<string, object> { ["id"] = "biyik" });
+            yield return new WaitForSecondsRealtime(0.5f);
+            _ = session.Room.Send("accWear", new System.Collections.Generic.Dictionary<string, object> { ["id"] = "biyik", ["on"] = true });
+            yield return new WaitForSecondsRealtime(1.0f);
+            foreach (var (who, file) in new[] { (other.Result.SessionId, "acc-remote"), (session.Room.SessionId, "acc-local") })
+            {
+                var v = session.ViewOf(who);
+                if (v == null) continue;
+                cam.transform.position = v.transform.position + v.transform.forward * 1.3f + Vector3.up * 1.75f;
+                cam.transform.LookAt(v.transform.position + Vector3.up * 1.55f);
+                Capture($"Logs/shots/{file}.png");
+            }
             // mid-walk, then sitting at an okey table
             float t0 = Time.realtimeSinceStartup;
             session.InputOverride = () => Time.realtimeSinceStartup - t0 < 0.45f ? new MoveInput { mz = -1 } : new MoveInput { mx = 1 };

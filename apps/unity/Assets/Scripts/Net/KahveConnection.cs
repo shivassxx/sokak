@@ -25,5 +25,10 @@ namespace Sokak.Net
         public static Task<ColyseusRoom<KahveState>> JoinAsync(string name, int avatar = 0) =>
             CreateClient(ServerConfig.Url)
                 .JoinOrCreate<KahveState>(RoomName, JoinOptionsBuilder.Build(name, DeviceToken.Get(), avatar));
+
+        /// <summary>A given salon (a friend's): fails if it is gone or full.</summary>
+        public static Task<ColyseusRoom<KahveState>> JoinByIdAsync(string roomId, string name, int avatar = 0, string device = null) =>
+            CreateClient(ServerConfig.Url)
+                .JoinById<KahveState>(roomId, JoinOptionsBuilder.Build(name, device ?? DeviceToken.Get(), avatar));
     }
 }

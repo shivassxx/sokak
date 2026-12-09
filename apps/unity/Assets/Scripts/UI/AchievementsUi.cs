@@ -60,14 +60,8 @@ namespace Sokak.UI
             public bool Got(string id) => Unlocked.Contains(id);
         }
 
-        /// <summary>The lobby API sits on the game server's host: wss → https, ws → http.</summary>
-        public static string ApiUrl(string serverUrl, string device)
-        {
-            var u = serverUrl.TrimEnd('/');
-            if (u.StartsWith("wss://")) u = "https://" + u.Substring(6);
-            else if (u.StartsWith("ws://")) u = "http://" + u.Substring(5);
-            return u + "/api/achievements?device=" + Uri.EscapeDataString(device ?? "");
-        }
+        public static string ApiUrl(string serverUrl, string device) =>
+            ServerConfig.HttpBase(serverUrl) + "/api/achievements?device=" + Uri.EscapeDataString(device ?? "");
 
         public static State ParseState(string json)
         {

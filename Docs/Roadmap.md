@@ -37,3 +37,5 @@ Spec: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
   - [x] Realistic Rocketbox characters (the 9 web avatars, chosen avatar honoured) with idle/walk/run, sitting and wave/laugh/dance/point emotes.
   - [x] Hand props for every shop item, fishing (bobber, line, bite hint, catch toast), gulls that dive for a simit; App Store texts in `Docs/AppStore.md`.
 - [x] U7 Fix from the 1006 recording (remote avatars and names), Başarımlar screen and okey turnuvası in Unity (2026-12-09; TestFlight build 1007).
+- [x] Walk/run cycles kept in place (character drifted off and snapped back; build 1008).
+- [x] U8 Dolap (accessories drawn on every player, bought with play money, worn/taken off) and Ahbaplar (ask, accept, decline, end, see a friend's salon and go there) in Unity (2026-12-09).

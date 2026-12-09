@@ -116,6 +116,33 @@ namespace Sokak.World
             if (item == "olta") prop.localRotation = Quaternion.Euler(60, 0, 0);
         }
 
+        int accMask = 0;
+        readonly System.Collections.Generic.List<GameObject> accParts = new System.Collections.Generic.List<GameObject>();
+
+        /// <summary>The worn accessories (KPlayer.acc bitmask): primitives that follow the head, neck,
+        /// chest or right hand. Placed in the body's upright frame, then parented to the bone.</summary>
+        public void SetAccessories(int mask)
+        {
+            if (mask == accMask) return;
+            accMask = mask;
+            foreach (var g in accParts) if (g != null) Gone(g);
+            accParts.Clear();
+            var human = Anim != null && Anim.isHuman;
+            foreach (var a in Accessories.All)
+            {
+                if (!Accessories.Has(mask, a.id)) continue;
+                foreach (var part in Accessories.PartsOf(a.id))
+                {
+                    var bone = human ? Anim.GetBoneTransform(part.bone) : null;
+                    var go = Primitive(part.shape, part.size, part.color, "Acc_" + a.id);
+                    var anchor = bone != null ? bone.position : transform.TransformPoint(Accessories.CapsuleBone(part.bone));
+                    go.transform.SetPositionAndRotation(anchor + transform.rotation * part.offset, transform.rotation * Quaternion.Euler(part.euler));
+                    go.transform.SetParent(bone != null ? bone : transform, true);
+                    accParts.Add(go);
+                }
+            }
+        }
+
         /// <summary>KPlayer.fish: 1 a line in the water (bobber out ahead), 2 a bite (it dips), 0 none.</summary>
         public void SetFishing(byte fish)
         {
