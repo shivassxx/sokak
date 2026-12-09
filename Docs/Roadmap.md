@@ -36,3 +36,4 @@ Spec: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
   - [x] 60 fps target (iOS defaulted to 30), screen kept awake, one shadow cascade at 1024, no extra realtime lights, SRP Batcher.
   - [x] Realistic Rocketbox characters (the 9 web avatars, chosen avatar honoured) with idle/walk/run, sitting and wave/laugh/dance/point emotes.
   - [x] Hand props for every shop item, fishing (bobber, line, bite hint, catch toast), gulls that dive for a simit; App Store texts in `Docs/AppStore.md`.
+- [x] U7 Fix from the 1006 recording (remote avatars and names), Başarımlar screen and okey turnuvası in Unity (2026-12-09; TestFlight build 1007).

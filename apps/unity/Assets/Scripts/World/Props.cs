@@ -1,4 +1,3 @@
-using System.Globalization;
 using UnityEngine;
 
 namespace Sokak.World
@@ -14,7 +13,6 @@ namespace Sokak.World
         /// <summary>web z of the sea edge, and the water's height (WorldBuilder's sea quad)</summary>
         public const double SeaZ = 34;
         public const float SeaY = -0.6f;
-        static readonly CultureInfo Tr = new CultureInfo("tr-TR");
 
         public static bool BySea(double x, double z) => z > SeaZ - 3.2 && x < 32;
 
@@ -38,8 +36,16 @@ namespace Sokak.World
         public static string CatchBubble(string fish)
         {
             var name = FishName(fish);
-            return name == null ? null : name.Substring(0, 1).ToUpper(Tr) + name.Substring(1) + "!";
+            return name == null ? null : TrUpper(name[0]) + name.Substring(1) + "!";
         }
+
+        /// <summary>Turkish capitals without culture data (iOS builds may ship none): i → İ, ı → I.</summary>
+        public static string TrUpper(char c) => c switch
+        {
+            'i' => "İ",
+            'ı' => "I",
+            _ => char.ToUpperInvariant(c).ToString(),
+        };
 
         /// <summary>KPlayer.fish: 0 idle, 1 line in the water, 2 a bite.</summary>
         public static string FishVerb(byte fish) => fish == 0 ? "Olta at" : "Çek";

@@ -43,5 +43,21 @@ namespace Sokak.Tests.Editor
             Assert.AreEqual(0, Characters.Pace(new UnityEngine.Vector3(0, 0, 0), new UnityEngine.Vector3(20, 0, 0), 1 / 60f), "a jump (seat, boat, respawn) is not a sprint");
             Assert.AreEqual(3, Characters.Pace(new UnityEngine.Vector3(0, 5, 0), new UnityEngine.Vector3(0.05f, 0, 0), 1 / 60f), 1e-3, "height changes do not count");
         }
-    }
+    
+        [Test]
+        public void RemoteRebuiltWhenStateDiffers()
+        {
+            // a pose that arrives before the state draws defaults; once the state is there it must be rebuilt
+            var v = PlayerView.Create("…", UnityEngine.Color.gray, false, -1);
+            try
+            {
+                var kp = new Sokak.Net.State.KPlayer { name = "Bakkal Remzi", isBot = true, avatar = 3 };
+                Assert.IsFalse(KahveSession.Matches(v, kp));
+                var w = PlayerView.Create("Bakkal Remzi (bot)", UnityEngine.Color.gray, false, 3);
+                Assert.IsTrue(KahveSession.Matches(w, kp));
+                UnityEngine.Object.DestroyImmediate(w.gameObject);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(v.gameObject); }
+        }
+}
 }

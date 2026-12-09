@@ -46,7 +46,7 @@ okey,101,101 okey,tavla,kahvehane,kıraathane,çay,üsküdar,istanbul,taş,masa,
 ## Age rating questionnaire (expected result: 18+)
 - Simulated Gambling: **Frequent/Intense** (101 Okey and tavla for play money; it cannot be bought or cashed out). This answer alone gives the highest rating, which the user accepted on 2026-12-08.
 - Tobacco, alcohol or drug use or references: **Infrequent/Mild**: the optional virtual cigarette, with a health warning.
-- Contests: None (tournaments are web-only for now; change to Infrequent/Mild when they reach the app).
+- Contests: Infrequent/Mild (play-money okey tournaments are in the app since build 1007).
 - Unrestricted web access: No. User-generated content / free-form chat: No (preset phrases and emotes only; nicknames are filtered).
 - Violence, sexual content, horror, profanity: None.
 - In-app purchases: None. Ads: None.

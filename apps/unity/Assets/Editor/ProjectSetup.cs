@@ -84,6 +84,8 @@ namespace Sokak.Editor
             new GameObject("Gulls").AddComponent<Sokak.World.Gulls>();
             new GameObject("QuickChat").AddComponent<Sokak.UI.ChatUi>().Session = session;
             new GameObject("Profile").AddComponent<Sokak.UI.ProfileUi>().Session = session;
+            new GameObject("Achievements").AddComponent<Sokak.UI.AchievementsUi>().Session = session;
+            new GameObject("Tour").AddComponent<Sokak.UI.TourUi>().Session = session;
             NewEventSystem();
             EditorSceneManager.SaveScene(scene, KahveScene);
         }

@@ -216,7 +216,7 @@ namespace Sokak.UI
             _ => "Kullan",
         };
 
-        void Toast(string text)
+        public void Toast(string text)
         {
             toast.text = text;
             toast.transform.parent.gameObject.SetActive(true);

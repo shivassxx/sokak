@@ -44,6 +44,28 @@ namespace Sokak.Tests.Runtime
             yield return null;
             yield return null;
             Capture("Logs/shots/play-sea.png");
+            cam.Orbit(180, 0);
+            // mid-walk, then sitting at an okey table
+            float t0 = Time.realtimeSinceStartup;
+            session.InputOverride = () => Time.realtimeSinceStartup - t0 < 0.45f ? new MoveInput { mz = -1 } : new MoveInput { mx = 1 };
+            yield return new WaitForSecondsRealtime(0.9f);
+            Capture("Logs/shots/play-walk.png");
+            // into the hall until an okey table is in reach, then sit
+            var okey = Object.FindFirstObjectByType<Sokak.UI.OkeyTableUi>();
+            session.InputOverride = () => new MoveInput { mz = -1 };
+            float until = Time.realtimeSinceStartup + 8;
+            yield return new WaitUntil(() => okey.NearTable() >= 0 || Time.realtimeSinceStartup > until);
+            session.InputOverride = () => default;
+            Assert.GreaterOrEqual(okey.NearTable(), 0, "never reached an okey table");
+            {
+                okey.Sit(okey.NearTable());
+                yield return new WaitForSecondsRealtime(2.5f);
+                Capture("Logs/shots/play-sit.png");
+                cam.Orbit(90, 0);
+                yield return null;
+                yield return null;
+                Capture("Logs/shots/play-sit-side.png");
+            }
             var leave = other.Result.Leave();
             yield return new WaitUntil(() => leave.IsCompleted);
             PlayerPrefs.DeleteKey(ServerConfig.Key);

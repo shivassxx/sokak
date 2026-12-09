@@ -175,15 +175,21 @@ namespace Sokak.World
             foreach (var id in stale) { Destroy(views[id].gameObject); views.Remove(id); }
             foreach (var kv in poses)
             {
-                if (!views.TryGetValue(kv.Key, out var v))
+                var kp = Player(kv.Key);
+                views.TryGetValue(kv.Key, out var v);
+                // a pose can arrive before the player's state (bots filling a table): wait for it,
+                // or the avatar and name would be the defaults for good
+                if (kp == null) { if (v != null) v.gameObject.SetActive(false); continue; }
+                if (v != null && !Matches(v, kp)) { Destroy(v.gameObject); views.Remove(kv.Key); v = null; }
+                if (v == null)
                 {
                     var (name, color) = Look(kv.Key);
-                    views[kv.Key] = v = PlayerView.Create(name, color, false, Player(kv.Key)?.avatar ?? 0);
+                    views[kv.Key] = v = PlayerView.Create(name, color, false, kp.avatar);
                 }
                 var p = kv.Value;
-                var kp = Player(kv.Key);
                 v.Seated = IsSeated(kp);
-                if (kp != null) { v.SetHolding(kp.holding); v.SetFishing(kp.fish); }
+                v.SetHolding(kp.holding);
+                v.SetFishing(kp.fish);
                 v.gameObject.SetActive(p.visible);
                 if (p.aboard)
                 {
@@ -204,13 +210,18 @@ namespace Sokak.World
         /// <summary>In a chair: at an okey table, a tavla board or a bench/stool spot.</summary>
         public static bool IsSeated(KPlayer kp) => kp != null && (kp.seat >= 0 || kp.tavla >= 0 || kp.spot >= 0);
 
+        /// <summary>A drawn player still shows the avatar and name it has in the state.</summary>
+        public static bool Matches(PlayerView v, KPlayer kp) => v.Avatar == kp.avatar && v.Plate.text == Label(kp);
+
+        static string Label(KPlayer kp) => kp.isBot ? kp.name + " (bot)" : kp.name;
+
         (string, Color) Look(string id)
         {
             KPlayer kp = null;
             Room?.State?.players?.TryGetValue(id, out kp);
             if (kp == null) return ("…", Color.gray);
             var c = ColorUtility.TryParseHtmlString(kp.color, out var col) ? col : Color.gray;
-            return (kp.isBot ? kp.name + " (bot)" : kp.name, c);
+            return (Label(kp), c);
         }
 
         void OnDestroy()

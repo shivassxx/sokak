@@ -18,6 +18,8 @@ namespace Sokak.World
         public Animator Anim { get; private set; }
         /// <summary>at a table, a tavla board or a bench: the chair pose</summary>
         public bool Seated { get; set; }
+        /// <summary>the avatar index it was built with (-1 = the capsule)</summary>
+        public int Avatar { get; private set; } = -1;
         Renderer body;
         float bubbleUntil;
         Vector3 lastPos;
@@ -27,6 +29,7 @@ namespace Sokak.World
         {
             var root = new GameObject(local ? "LocalPlayer" : "Player " + name);
             var v = root.AddComponent<PlayerView>();
+            v.Avatar = avatar;
             var prefab = avatar >= 0 ? Characters.Prefab(avatar) : null;
             if (prefab != null)
             {

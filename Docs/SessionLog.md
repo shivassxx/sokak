@@ -245,3 +245,9 @@
 - Tests: EditMode 119/119 (PropsTests), PlayMode 11/11 (+1 ignored).
 - Next: TestFlight with U6 (build 1006).
 - Run #6 of `unity-ios-testflight.yml` succeeded: Unity build 1006 (U6: photo surfaces, realistic characters, props, fishing, gulls) uploaded to TestFlight.
+
+## 2026-12-09: Unity M7 (fix + achievements + tournaments)
+- The user's recording of 1006 could not be decoded on the VDS (HEVC); fixed what a review found: remotes drawn before their state kept the default avatar and a "…" name (`KahveSession.Matches`), and `Props` no longer needs culture data.
+- Başarımlar (`AchievementsUi.cs`) and Turnuva (`TourUi.cs`) screens; server notices shown as toasts. ShotTests now also shoot walking and sitting at an okey table.
+- Tests: EditMode 125/125 (AchievementsTourTests, remote rebuild), PlayMode 12/12 (+1 ignored shots; new TourTests opens and leaves a free turnuva on the local server).
+- Next: TestFlight build 1007.
