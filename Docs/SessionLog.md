@@ -256,3 +256,4 @@
 ## 2026-12-09: walk cycle drift fix
 - The user reported (1007) the character drifting off and jumping back while walking. Cause: walk/run clips baked their forward travel into the hips. Fixed in `CharacterAssets.SetupClip` (root XZ not baked for Walk/Run); new test `LocomotionStaysInPlace` failed at 1.20/1.94 m before, passes after.
 - Tests: EditMode 127/127, PlayMode 12/12 (+1 ignored). The local server dist had to be rebuilt first (a stale dist gave "refId not found").
+- Run #8 of `unity-ios-testflight.yml` succeeded: Unity build 1008 (walk cycle drift fix) uploaded to TestFlight.
