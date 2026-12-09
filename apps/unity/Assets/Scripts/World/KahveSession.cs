@@ -161,7 +161,10 @@ namespace Sokak.World
                 localView = PlayerView.Create("Ben", Color.white, true, me.avatar).transform;
             }
             localView.SetPositionAndRotation(LocalPosition, WebSpace.YawToUnity(Facing));
-            localView.GetComponent<PlayerView>().Seated = IsSeated(me);
+            var lv = localView.GetComponent<PlayerView>();
+            lv.Seated = IsSeated(me);
+            lv.SetHolding(me.holding);
+            lv.SetFishing(me.fish);
         }
 
         void DrawRemotes()
@@ -178,7 +181,9 @@ namespace Sokak.World
                     views[kv.Key] = v = PlayerView.Create(name, color, false, Player(kv.Key)?.avatar ?? 0);
                 }
                 var p = kv.Value;
-                v.Seated = IsSeated(Player(kv.Key));
+                var kp = Player(kv.Key);
+                v.Seated = IsSeated(kp);
+                if (kp != null) { v.SetHolding(kp.holding); v.SetFishing(kp.fish); }
                 v.gameObject.SetActive(p.visible);
                 if (p.aboard)
                 {

@@ -80,6 +80,104 @@ namespace Sokak.World
             }
         }
 
+        string holding = "";
+        Transform prop, bobber, line;
+        byte fishState;
+        Vector3 bobberHome;
+
+        /// <summary>What the player holds (KPlayer.holding): a small prop in the right hand.</summary>
+        public void SetHolding(string item)
+        {
+            item ??= "";
+            if (item == holding) return;
+            holding = item;
+            if (prop != null) Gone(prop.gameObject);
+            prop = null;
+            var spec = Props.PropOf(item);
+            if (spec is not Props.Prop p) return;
+            var hand = Anim != null && Anim.isHuman ? Anim.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            prop = Primitive(p.shape, p.size, p.color, "Prop_" + item).transform;
+            if (hand != null)
+            {
+                // into the palm, not the wrist; keep metre sizes whatever the bone's scale
+                float k = 1 / Mathf.Max(0.0001f, hand.lossyScale.x);
+                prop.SetParent(hand, false);
+                prop.localScale = p.size * k;
+                prop.localPosition = (new Vector3(0, 0.08f, 0.03f) + p.offset) * k;
+            }
+            else
+            {
+                prop.SetParent(transform, false);
+                prop.localPosition = new Vector3(0.35f, 1.0f, 0.3f) + p.offset;
+            }
+            if (item == "olta") prop.localRotation = Quaternion.Euler(60, 0, 0);
+        }
+
+        /// <summary>KPlayer.fish: 1 a line in the water (bobber out ahead), 2 a bite (it dips), 0 none.</summary>
+        public void SetFishing(byte fish)
+        {
+            if (fish == fishState) return;
+            if (fishState == 0 && fish > 0)
+            {
+                bobberHome = Props.BobberAt(transform.position, transform.rotation);
+                bobber = Primitive(PrimitiveType.Sphere, Vector3.one * 0.14f, new Color(0.95f, 0.25f, 0.15f), "Bobber").transform;
+                line = Primitive(PrimitiveType.Cylinder, new Vector3(0.008f, 1, 0.008f), new Color(0.9f, 0.9f, 0.9f), "Line").transform;
+            }
+            else if (fish == 0)
+            {
+                if (bobber != null) Gone(bobber.gameObject);
+                if (line != null) Gone(line.gameObject);
+                bobber = line = null;
+            }
+            fishState = fish;
+        }
+
+        static GameObject Primitive(PrimitiveType t, Vector3 size, Color c, string name)
+        {
+            var go = GameObject.CreatePrimitive(t);
+            go.name = name;
+            Gone(go.GetComponent<Collider>());
+            go.transform.localScale = size;
+            if (baseMaterial == null) baseMaterial = Resources.Load<Material>(MaterialPath);
+            var r = go.GetComponent<Renderer>();
+            if (baseMaterial != null) r.sharedMaterial = baseMaterial;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var block = new MaterialPropertyBlock();
+            block.SetColor("_BaseColor", c);
+            block.SetColor("_Color", c);
+            r.SetPropertyBlock(block);
+            return go;
+        }
+
+        void OnDestroy()
+        {
+            if (bobber != null) Gone(bobber.gameObject);
+            if (line != null) Gone(line.gameObject);
+        }
+
+        /// <summary>Places the bobber and the line (LateUpdate; screenshots call it in edit mode).</summary>
+        public void DrawLine()
+        {
+            // the rod rises from the hand, up and out ahead, whatever the arm's pose
+            if (prop != null && holding == "olta" && prop.parent != transform)
+            {
+                var dir = (transform.forward * 0.75f + Vector3.up * 0.65f).normalized;
+                var len = Props.PropOf("olta").Value.size.y; // a cylinder is 2 units tall: half-length = size.y
+                prop.position = prop.parent.position + dir * len;
+                prop.rotation = Quaternion.FromToRotation(Vector3.up, dir);
+            }
+            if (bobber == null) return;
+            float t = Time.time;
+            // a gentle bob while waiting; a bite pulls it under in jerks
+            float y = fishState == 2 ? -0.12f - Mathf.Abs(Mathf.Sin(t * 14)) * 0.12f : Mathf.Sin(t * 2.2f) * 0.04f;
+            bobber.position = bobberHome + new Vector3(0, y, 0);
+            var tip = prop != null && holding == "olta" ? prop.position + prop.up * prop.lossyScale.y : transform.position + new Vector3(0, 1.6f, 0);
+            var d = bobber.position - tip;
+            line.position = tip + d / 2;
+            line.up = d.normalized;
+            line.localScale = new Vector3(0.008f, d.magnitude / 2, 0.008f);
+        }
+
         /// <summary>Play an emote (ChatUi.Emotes id) on the avatar.</summary>
         public void Emote(string e)
         {
@@ -125,6 +223,7 @@ namespace Sokak.World
                 Anim.SetFloat(Characters.SpeedParam, speed);
                 Anim.SetBool(Characters.SitParam, Seated);
             }
+            DrawLine();
             // name plates face the camera
             var cam = Camera.main;
             if (cam != null && Plate.gameObject.activeSelf) Plate.transform.rotation = cam.transform.rotation;

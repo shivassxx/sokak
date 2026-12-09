@@ -241,4 +241,6 @@
 - Tests: EditMode 105/105 (new SurfacesTests, PerformanceTests), PlayMode 11/11 (+1 ignored shots).
 - Characters: the user chose the Rocketbox FBX download; 9 avatars + 8 clips imported (`import-rocketbox.ps1`, `CharacterAssets.cs`, `Characters.cs`), players and bots now show their chosen realistic avatar walking, running, sitting and doing emotes.
 - Tests: EditMode 112/112 (CharacterTests, CharacterAssetsTests), PlayMode 11/11 (+1 ignored).
-- Next: gulls/fishing/tea props, App Store metadata, then TestFlight with U6.
+- Props and sahil life: items in the hand, fishing feedback, gulls (`Props.cs`, `Gulls.cs`, ActivityUi `used`), App Store texts (`Docs/AppStore.md`). U6 done.
+- Tests: EditMode 119/119 (PropsTests), PlayMode 11/11 (+1 ignored).
+- Next: TestFlight with U6 (build 1006).

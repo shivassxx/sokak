@@ -81,6 +81,7 @@ namespace Sokak.Editor
             vapur.AddComponent<Sokak.World.VapurView>().Session = session;
             vapur.AddComponent<Sokak.UI.VapurUi>().Session = session;
             new GameObject("Activities").AddComponent<Sokak.UI.ActivityUi>().Session = session;
+            new GameObject("Gulls").AddComponent<Sokak.World.Gulls>();
             new GameObject("QuickChat").AddComponent<Sokak.UI.ChatUi>().Session = session;
             new GameObject("Profile").AddComponent<Sokak.UI.ProfileUi>().Session = session;
             NewEventSystem();

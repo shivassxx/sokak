@@ -31,8 +31,8 @@ Spec: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
 - [x] U3 Okey tables with the 101 / normal okey choice (2026-12-08; TestFlight with U2)
 - [x] U4 Activities: tavla, vapur, market/simitçi, benches, çaycı, quick chat and emotes (2026-12-08; TestFlight with U5)
 - [x] U5 Profile and table UI: taş çalma, seyirci, el sonu tekrarı, quick chat at the table, profile with missions and veresiye (2026-12-08; TestFlight with U4)
-- [ ] U6 Art and performance.
+- [x] U6 Art and performance.
   - [x] Photo surfaces (Poly Haven CC0) on the world, metre UVs, sunset light, sky, fog, glowing lamps.
   - [x] 60 fps target (iOS defaulted to 30), screen kept awake, one shadow cascade at 1024, no extra realtime lights, SRP Batcher.
   - [x] Realistic Rocketbox characters (the 9 web avatars, chosen avatar honoured) with idle/walk/run, sitting and wave/laugh/dance/point emotes.
-  - [ ] Gulls, fishing feedback, tea props; App Store metadata.
+  - [x] Hand props for every shop item, fishing (bobber, line, bite hint, catch toast), gulls that dive for a simit; App Store texts in `Docs/AppStore.md`.

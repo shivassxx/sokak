@@ -79,7 +79,57 @@ namespace Sokak.UI
             while (this != null && Session?.Room == null) await System.Threading.Tasks.Task.Yield();
             if (this == null) return;
             Session.Room.OnMessage<IndexedDictionary<string, object>>("served", OnServed);
+            Session.Room.OnMessage<IndexedDictionary<string, object>>("used", OnUsed);
         }
+
+        /// <summary>The last catch toast (tests read it).</summary>
+        public string LastCatch { get; private set; }
+
+        /// <summary>Someone used their item: a catch, a simit for the gulls, or a little bubble.</summary>
+        void OnUsed(IndexedDictionary<string, object> m)
+        {
+            if (this == null || Session?.Room == null) return;
+            var id = m.TryGetValue("id", out var i) ? i as string : null;
+            var item = m.TryGetValue("item", out var it) ? it as string : null;
+            var fish = m.TryGetValue("fish", out var f) ? f as string : null;
+            var view = Session.ViewOf(id);
+            bool mine = id == Session.Room.SessionId;
+            KPlayer who = null;
+            if (id != null) Session.Room.State.players.TryGetValue(id, out who);
+            if (item == "olta")
+            {
+                var text = fish != null ? Props.CatchToast(fish, mine ? null : who?.name ?? "Biri") : null;
+                if (text == null) return; // just a cast: the bobber shows it
+                LastCatch = text;
+                Toast(text);
+                view?.Say(Props.CatchBubble(fish));
+                view?.Emote(fish == "ayakkabi" ? "laugh" : "wave");
+                return;
+            }
+            if (view == null) return;
+            var pos = view.transform.position;
+            if (item == "simit" && (Props.BySea(pos.x, -pos.z) || (who != null && who.aboard)))
+            {
+                view.Emote("point");
+                if (gulls == null) gulls = FindFirstObjectByType<Gulls>();
+                if (gulls != null) gulls.Feed(pos + view.transform.forward * 2.5f);
+                view.Say("Martılara simit!", 3);
+                return;
+            }
+            var bubble = UseBubble(ItemOf(item)?.use);
+            if (bubble != null) view.Say(bubble, 2.5f);
+        }
+
+        Gulls gulls;
+
+        public static string UseBubble(string use) => use switch
+        {
+            "drink" => "Oh be!",
+            "eat" => "Mmm!",
+            "smoke" => "Fuu...",
+            "read" => "Hmm...",
+            _ => null,
+        };
 
         KPlayer Me()
         {
@@ -208,8 +258,9 @@ namespace Sokak.UI
             holdRoot.gameObject.SetActive(holding != null);
             if (holding is Item h)
             {
-                holdText.text = $"{h.name} ({me.uses})" + (h.id == "sigara" ? "\n" + SmokeNote : "");
-                UiKit.SetLabel(useBtn, UseVerb(h.use));
+                var hint = h.id == "olta" ? Props.FishHint(me.fish) : null;
+                holdText.text = $"{h.name} ({me.uses})" + (h.id == "sigara" ? "\n" + SmokeNote : "") + (hint != null ? "\n" + hint : "");
+                UiKit.SetLabel(useBtn, h.id == "olta" ? Props.FishVerb(me.fish) : UseVerb(h.use));
             }
             if (toast.transform.parent.gameObject.activeSelf && Time.unscaledTime > toastUntil) toast.transform.parent.gameObject.SetActive(false);
         }

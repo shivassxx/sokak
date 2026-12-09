@@ -43,6 +43,25 @@ namespace Sokak.Editor
             }
             Shot("characters", new Vector3(-3.6f, 1.5f, -9.6f), new Vector3(8, 0, 0));
             foreach (var go in made) Object.DestroyImmediate(go);
+            // the sahil: an angler with a line out, a friend with a tea
+            var angler = PlayerView.Create("Balıkçı", Color.white, false, 3);
+            angler.transform.SetPositionAndRotation(WebSpace.ToUnity(2, 0, 32.5), Quaternion.LookRotation(Vector3.back));
+            var friend = PlayerView.Create("Çaycı", Color.white, false, 2);
+            friend.transform.SetPositionAndRotation(WebSpace.ToUnity(0.6, 0, 31.6), Quaternion.Euler(0, -15, 0));
+            foreach (var v in new[] { angler, friend })
+            {
+                v.Anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                v.Anim.Rebind();
+                v.Anim.Update(0.5f);
+            }
+            angler.SetHolding("olta");
+            angler.SetFishing(1);
+            angler.DrawLine();
+            friend.SetHolding("cay");
+            Shot("fishing", WebSpace.ToUnity(-1.5, 2.2, 28), new Vector3(20, 142, 0));
+            Shot("tea", WebSpace.ToUnity(0.2, 1.5, 30.3), new Vector3(10, 163, 0));
+            Object.DestroyImmediate(angler.gameObject);
+            Object.DestroyImmediate(friend.gameObject);
         }
 
         static void Shot(string name, Vector3 pos, Vector3 euler)
