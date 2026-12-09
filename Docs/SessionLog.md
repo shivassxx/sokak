@@ -250,4 +250,5 @@
 - The user's recording of 1006 could not be decoded on the VDS (HEVC); fixed what a review found: remotes drawn before their state kept the default avatar and a "…" name (`KahveSession.Matches`), and `Props` no longer needs culture data.
 - Başarımlar (`AchievementsUi.cs`) and Turnuva (`TourUi.cs`) screens; server notices shown as toasts. ShotTests now also shoot walking and sitting at an okey table.
 - Tests: EditMode 125/125 (AchievementsTourTests, remote rebuild), PlayMode 12/12 (+1 ignored shots; new TourTests opens and leaves a free turnuva on the local server).
-- Next: TestFlight build 1007.
+- Next: TestFlight build 1007; the user to say what the 1006 recording showed if it is not fixed.
+- Run #7 of `unity-ios-testflight.yml` succeeded: Unity build 1007 (U7: remote avatar fix, Başarımlar, Turnuva) uploaded to TestFlight.
