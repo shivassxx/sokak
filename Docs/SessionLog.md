@@ -244,3 +244,4 @@
 - Props and sahil life: items in the hand, fishing feedback, gulls (`Props.cs`, `Gulls.cs`, ActivityUi `used`), App Store texts (`Docs/AppStore.md`). U6 done.
 - Tests: EditMode 119/119 (PropsTests), PlayMode 11/11 (+1 ignored).
 - Next: TestFlight with U6 (build 1006).
+- Run #6 of `unity-ios-testflight.yml` succeeded: Unity build 1006 (U6: photo surfaces, realistic characters, props, fishing, gulls) uploaded to TestFlight.
