@@ -261,3 +261,4 @@
 ## 2026-12-09: Unity U8 (Dolap + Ahbaplar)
 - `WardrobeUi.cs` + `Accessories.cs` (+ `PlayerView.SetAccessories`), `FriendsUi.cs` (+ `KahveConnection.JoinByIdAsync`, `ServerConfig.HttpBase`). ShotTests now also shoot accessories close up (kasket + sunglasses, moustache); offsets tuned from those shots.
 - Tests: EditMode 135/135 (WardrobeFriendsTests: shared list, rows, drawing, head placement, friends parse/rows), PlayMode 14/14 (+1 ignored shots; new: buy/wear/take off a moustache, and two clients becoming friends through the server and ending it).
+- Run #9 of `unity-ios-testflight.yml` succeeded: Unity build 1009 (U8: Dolap, Ahbaplar) uploaded to TestFlight.
