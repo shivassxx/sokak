@@ -25,8 +25,8 @@ namespace Sokak.Editor
             var cam = go.GetComponent<Camera>();
             cam.transform.SetPositionAndRotation(pos, Quaternion.Euler(euler));
             cam.fieldOfView = 60;
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.98f, 0.7f, 0.5f);
+            cam.clearFlags = CameraClearFlags.Skybox;
+            cam.farClipPlane = 600;
             var rt = new RenderTexture(1280, 720, 24);
             cam.targetTexture = rt;
             cam.Render();

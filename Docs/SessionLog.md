@@ -234,3 +234,10 @@
 - Tests: Unity EditMode 100/100, PlayMode 11/11 (+1 ignored shots); the new PlayMode test plays 101 turns against bots on the local server until it can steal and checks the swap. No server changes.
 - Next: TestFlight with U4+U5 (build 1005), then U6 art and performance.
 - Run #5 of `unity-ios-testflight.yml` succeeded: Unity build 1005 (U4+U5) uploaded to TestFlight.
+
+## 2026-12-09: Unity M6, first slice (art and performance)
+- Photo surfaces on the world, metre-UV meshes (`Surfaces.cs`, `SurfaceAssets.cs`), sunset light, sky, fog, glowing lamps.
+- 60 fps target, screen kept awake, mobile URP budget (`Performance.cs`, ProjectSetup).
+- Tests: EditMode 105/105 (new SurfacesTests, PerformanceTests), PlayMode 11/11 (+1 ignored shots).
+- Blocked: realistic characters need a download of the Rocketbox FBX sources (asked the user).
+- Next: characters and animations, gulls/fishing/tea props, App Store metadata, then TestFlight.

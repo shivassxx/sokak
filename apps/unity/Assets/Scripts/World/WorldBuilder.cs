@@ -42,12 +42,11 @@ namespace Sokak.World
             {
                 var o = w.objects[i];
                 if (!IsVisible(o.kind)) continue;
-                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                go.name = $"{o.kind}_{i}";
-                UnityEngine.Object.DestroyImmediate(go.GetComponent<Collider>()); // walking uses KPhysics
+                // walking uses KPhysics: no colliders; UVs in metres so photo surfaces keep their size
+                var go = new GameObject($"{o.kind}_{i}", typeof(MeshFilter), typeof(MeshRenderer));
                 go.transform.SetParent(objs.transform, false);
                 go.transform.localPosition = WebSpace.ToUnity(o.x, o.y + o.h / 2, o.z);
-                go.transform.localScale = new Vector3((float)o.w, (float)o.h, (float)o.d);
+                go.GetComponent<MeshFilter>().sharedMesh = Surfaces.Box((float)o.w, (float)o.h, (float)o.d);
                 go.GetComponent<MeshRenderer>().sharedMaterial = material(o.kind == "car" ? $"car{o.tint}" : o.kind);
                 go.isStatic = true;
             }
@@ -62,12 +61,10 @@ namespace Sokak.World
 
         static void Quad(GameObject root, string name, float y, double x, double z, float w, float d, Material m)
         {
-            var q = GameObject.CreatePrimitive(PrimitiveType.Plane);
-            q.name = name;
-            UnityEngine.Object.DestroyImmediate(q.GetComponent<Collider>());
+            var q = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             q.transform.SetParent(root.transform, false);
             q.transform.localPosition = WebSpace.ToUnity(x, y, z);
-            q.transform.localScale = new Vector3(w / 10f, 1, d / 10f); // Plane is 10×10
+            q.GetComponent<MeshFilter>().sharedMesh = Surfaces.Quad(w, d);
             q.GetComponent<MeshRenderer>().sharedMaterial = m;
             q.isStatic = true;
         }

@@ -356,3 +356,10 @@ Decisions taken autonomously on the user's behalf (see CLAUDE.md autonomy rule).
 - **Profile:** a money button ("1000 ₺") opens name, level and title (levelOf), matches/wins and today's daily missions (Istanbul day), plus "Veresiye iste" below 50 ₺. Look/accessory editing, friends, the weekly board and tournaments stay on the web for now (Backlog for Unity).
 - Turkish number endings are generated ("Masa 2'ye otur", "Masa 6'yı seyret"); the old "Masa N'e" text was wrong for 2, 6, 7, 9.
 - Server JSON strings (`KTable.view` etc.) are read with a small own `MiniJson` (no dependency on the SDK's internal serializer).
+
+## Unity M6: art and performance (2026-12-09)
+- The world uses the web's Poly Haven photo surfaces (CC0): the strips in `public/textures/surf_*.jpg` are cut into 1024² JPG slices in `apps/unity/ArtSource/` (outside Assets, so Unity never imports 9216 px images; the batchmode null device cannot decode them anyway). `SurfaceAssets.Build` writes one 512² albedo (smoothness in alpha) and one normal map per slice, ASTC 6x6 on iOS. 512² is the phone's size and keeps the repo small.
+- World boxes are built from `Surfaces.Box` meshes with UVs in metres, so a tile keeps its real size whatever the box. Kinds map to slices like the web: buildings plaster, walls brick, furniture oak, pier/ledge/planters sandstone, ground setts, street asphalt, hall floor planks.
+- Lighting: a low orange sun (14°), procedural sky, trilight ambient, linear sea haze 60–320 m. One realtime light; lamp heads glow through emission instead of point lights.
+- Performance: `Application.targetFrameRate = 60` with vSync off (iOS defaults to 30), screen never sleeps during a hand, one shadow cascade at 1024 over 30 m, additional lights off, SRP Batcher on.
+- Characters are still primitives: the Rocketbox GLBs in `public/models` are meshopt- and WebP-compressed, which Unity cannot import. Turning them into Unity models needs either the original MIT FBX files from github.com/microsoft/Microsoft-Rocketbox or a WebP decoder; both are downloads that wait for the user's approval.

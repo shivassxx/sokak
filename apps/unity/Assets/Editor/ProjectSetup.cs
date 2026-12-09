@@ -18,7 +18,8 @@ namespace Sokak.Editor
         const string UrpAsset = "Assets/Settings/SokakURP.asset";
         const string UrpRenderer = "Assets/Settings/SokakURP_Renderer.asset";
 
-        /// <summary>One mobile URP asset for every quality level: short shadow distance, 2x MSAA, no HDR.</summary>
+        /// <summary>One mobile URP asset for every quality level: one realtime light with a single 1024 shadow
+        /// cascade over 30 m, SRP Batcher, 2x MSAA, no HDR.</summary>
         static void SetupUrp()
         {
             System.IO.Directory.CreateDirectory("Assets/Settings");
@@ -31,6 +32,13 @@ namespace Sokak.Editor
                 AssetDatabase.CreateAsset(asset, UrpAsset);
             }
             asset.shadowDistance = 30;
+            // some of these have no public setter; write the serialized fields
+            var so = new SerializedObject(asset);
+            so.FindProperty("m_ShadowCascadeCount").intValue = 1;
+            so.FindProperty("m_MainLightShadowmapResolution").intValue = 1024;
+            so.FindProperty("m_AdditionalLightsRenderingMode").intValue = (int)UnityEngine.Rendering.Universal.LightRenderingMode.Disabled;
+            so.FindProperty("m_UseSRPBatcher").boolValue = true;
+            so.ApplyModifiedPropertiesWithoutUndo();
             asset.msaaSampleCount = 2;
             asset.supportsHDR = false;
             EditorUtility.SetDirty(asset);
@@ -50,17 +58,7 @@ namespace Sokak.Editor
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Sokak.World.WorldBuilder.Build(Sokak.World.WorldData.Load(), MaterialFor);
             var session = new GameObject("Session").AddComponent<Sokak.World.KahveSession>();
-            // low warm evening sun from the west-southwest, short shadows
-            var sun = new GameObject("Sun", typeof(Light)).GetComponent<Light>();
-            sun.type = LightType.Directional;
-            sun.color = new Color(1f, 0.78f, 0.55f);
-            sun.intensity = 1.3f;
-            sun.shadows = LightShadows.Soft;
-            sun.transform.rotation = Quaternion.Euler(28, 115, 0);
-            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.55f, 0.6f, 0.75f);
-            RenderSettings.ambientEquatorColor = new Color(0.75f, 0.55f, 0.45f);
-            RenderSettings.ambientGroundColor = new Color(0.25f, 0.2f, 0.18f);
+            EveningLight();
             var cam = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener));
             cam.tag = "MainCamera";
             cam.GetComponent<Camera>().nearClipPlane = 0.1f;
@@ -89,6 +87,46 @@ namespace Sokak.Editor
             EditorSceneManager.SaveScene(scene, KahveScene);
         }
 
+        /// <summary>Summer sunset over the historic peninsula: a low orange sun from the west-southwest
+        /// with short soft shadows, a procedural sky tinted to match, warm trilight ambient and a light
+        /// sea haze. One realtime light only (mobile budget); the lamps glow through emission.</summary>
+        static void EveningLight()
+        {
+            var sun = new GameObject("Sun", typeof(Light)).GetComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.color = new Color(1f, 0.66f, 0.4f);
+            sun.intensity = 1.25f;
+            sun.shadows = LightShadows.Soft;
+            sun.shadowStrength = 0.8f;
+            sun.transform.rotation = Quaternion.Euler(14, 115, 0);
+            RenderSettings.sun = sun;
+            const string skyPath = "Assets/Art/Materials/Sky.mat";
+            var sky = AssetDatabase.LoadAssetAtPath<Material>(skyPath);
+            if (sky == null)
+            {
+                System.IO.Directory.CreateDirectory(MaterialDir);
+                sky = new Material(Shader.Find("Skybox/Procedural"));
+                AssetDatabase.CreateAsset(sky, skyPath);
+            }
+            sky.SetFloat("_SunSize", 0.05f);
+            sky.SetFloat("_SunSizeConvergence", 4);
+            sky.SetFloat("_AtmosphereThickness", 1.6f);
+            sky.SetColor("_SkyTint", new Color(0.55f, 0.55f, 0.65f));
+            sky.SetColor("_GroundColor", new Color(0.28f, 0.24f, 0.24f));
+            sky.SetFloat("_Exposure", 1.2f);
+            EditorUtility.SetDirty(sky);
+            RenderSettings.skybox = sky;
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+            RenderSettings.ambientSkyColor = new Color(0.5f, 0.52f, 0.66f);
+            RenderSettings.ambientEquatorColor = new Color(0.78f, 0.55f, 0.42f);
+            RenderSettings.ambientGroundColor = new Color(0.22f, 0.18f, 0.16f);
+            RenderSettings.fog = true;
+            RenderSettings.fogMode = FogMode.Linear;
+            RenderSettings.fogColor = new Color(0.86f, 0.62f, 0.5f);
+            RenderSettings.fogStartDistance = 60;
+            RenderSettings.fogEndDistance = 320;
+        }
+
         /// <summary>The characters' material lives in Resources: PlayerView loads it at runtime.</summary>
         static void CharacterMaterial()
         {
@@ -101,28 +139,56 @@ namespace Sokak.Editor
             AssetDatabase.CreateAsset(m, path);
         }
 
+        /// <summary>One material per kind (shared, so the world batches). Photo surfaces where the web
+        /// has them, plain colour for the rest; properties are rewritten on every run.</summary>
         static Material MaterialFor(string key)
         {
             System.IO.Directory.CreateDirectory(MaterialDir);
             var path = $"{MaterialDir}/{key}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m != null) return m;
-            m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            bool created = m == null;
+            if (created) m = new Material(Shader.Find("Universal Render Pipeline/Lit"));
             var kind = key.StartsWith("car") ? "car" : key;
             int tint = key.StartsWith("car") && int.TryParse(key.Substring(3), out var t) ? t : -1;
-            m.color = key switch
+            var color = key switch
             {
                 Sokak.World.WorldBuilder.GroundMaterial => new Color(0.66f, 0.62f, 0.56f),
                 Sokak.World.WorldBuilder.StreetMaterial => new Color(0.22f, 0.22f, 0.24f),
                 Sokak.World.WorldBuilder.FloorMaterial => new Color(0.55f, 0.38f, 0.24f),
-                Sokak.World.WorldBuilder.SeaMaterial => new Color(0.12f, 0.32f, 0.45f),
+                Sokak.World.WorldBuilder.SeaMaterial => new Color(0.06f, 0.2f, 0.3f),
                 _ => Sokak.World.WorldBuilder.ColorOf(kind, tint),
             };
+            var slice = Sokak.World.Surfaces.SliceOf(key);
+            if (slice != null) SurfaceAssets.Apply(m, slice, Tint(slice));
+            else
+            {
+                m.SetTexture("_BaseMap", null);
+                m.SetTexture("_BumpMap", null);
+                m.DisableKeyword("_NORMALMAP");
+                m.color = color;
+                m.SetFloat("_Smoothness", key == Sokak.World.WorldBuilder.SeaMaterial ? 0.92f : kind == "car" ? 0.8f : kind == "glass" ? 0.9f : 0.3f);
+            }
+            if (kind == "lamp")
+            {
+                // lamp heads glow in the evening
+                m.EnableKeyword("_EMISSION");
+                m.SetColor("_EmissionColor", new Color(1f, 0.75f, 0.4f) * 2.2f);
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+            }
             if (Sokak.World.WorldBuilder.IsTransparent(kind)) MakeTransparent(m);
-            m.SetFloat("_Smoothness", key == Sokak.World.WorldBuilder.SeaMaterial || kind == "car" ? 0.8f : 0.25f);
-            AssetDatabase.CreateAsset(m, path);
+            if (created) AssetDatabase.CreateAsset(m, path);
+            else EditorUtility.SetDirty(m);
             return m;
         }
+
+        /// <summary>The photo brings the colour; a light tint keeps the web's warm palette.</summary>
+        static Color Tint(string slice) => slice switch
+        {
+            "plaster" => new Color(1f, 0.93f, 0.82f),
+            "oak" => new Color(0.95f, 0.85f, 0.75f),
+            "asphalt" => new Color(0.9f, 0.9f, 0.9f),
+            _ => Color.white,
+        };
 
         static void MakeTransparent(Material m)
         {
@@ -178,6 +244,7 @@ namespace Sokak.Editor
             PlayerSettings.bundleVersion = "1.0";
             SetIcon();
             SetupUrp();
+            SurfaceAssets.Build();
             CharacterMaterial();
             SetInputSystemOnly();
 

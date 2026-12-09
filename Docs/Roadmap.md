@@ -32,3 +32,7 @@ Spec: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
 - [x] U4 Activities: tavla, vapur, market/simitçi, benches, çaycı, quick chat and emotes (2026-12-08; TestFlight with U5)
 - [x] U5 Profile and table UI: taş çalma, seyirci, el sonu tekrarı, quick chat at the table, profile with missions and veresiye (2026-12-08; TestFlight with U4)
 - [ ] U6 Art and performance.
+  - [x] Photo surfaces (Poly Haven CC0) on the world, metre UVs, sunset light, sky, fog, glowing lamps.
+  - [x] 60 fps target (iOS defaulted to 30), screen kept awake, one shadow cascade at 1024, no extra realtime lights, SRP Batcher.
+  - [ ] Realistic Rocketbox characters and emote animations (needs the MIT FBX sources downloaded: the web GLBs are meshopt + WebP, which Unity cannot read).
+  - [ ] Gulls, fishing feedback, tea props; App Store metadata.
