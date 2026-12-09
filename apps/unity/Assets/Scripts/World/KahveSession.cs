@@ -153,8 +153,15 @@ namespace Sokak.World
 
         void DrawLocal()
         {
-            if (localView == null) localView = PlayerView.Create("Ben", Color.white, true).transform;
+            var me = Player(Room?.SessionId);
+            if (localView == null)
+            {
+                // wait for our own state so the avatar is the one we chose
+                if (me == null) return;
+                localView = PlayerView.Create("Ben", Color.white, true, me.avatar).transform;
+            }
             localView.SetPositionAndRotation(LocalPosition, WebSpace.YawToUnity(Facing));
+            localView.GetComponent<PlayerView>().Seated = IsSeated(me);
         }
 
         void DrawRemotes()
@@ -168,9 +175,10 @@ namespace Sokak.World
                 if (!views.TryGetValue(kv.Key, out var v))
                 {
                     var (name, color) = Look(kv.Key);
-                    views[kv.Key] = v = PlayerView.Create(name, color);
+                    views[kv.Key] = v = PlayerView.Create(name, color, false, Player(kv.Key)?.avatar ?? 0);
                 }
                 var p = kv.Value;
+                v.Seated = IsSeated(Player(kv.Key));
                 v.gameObject.SetActive(p.visible);
                 if (p.aboard)
                 {
@@ -180,6 +188,16 @@ namespace Sokak.World
                 else v.transform.SetPositionAndRotation(WebSpace.ToUnity(p.x, p.y, p.z), WebSpace.YawToUnity(p.yaw));
             }
         }
+
+        KPlayer Player(string id)
+        {
+            KPlayer kp = null;
+            if (id != null) Room?.State?.players?.TryGetValue(id, out kp);
+            return kp;
+        }
+
+        /// <summary>In a chair: at an okey table, a tavla board or a bench/stool spot.</summary>
+        public static bool IsSeated(KPlayer kp) => kp != null && (kp.seat >= 0 || kp.tavla >= 0 || kp.spot >= 0);
 
         (string, Color) Look(string id)
         {

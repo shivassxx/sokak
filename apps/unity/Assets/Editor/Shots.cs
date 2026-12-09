@@ -1,6 +1,7 @@
 using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
+using Sokak.World;
 using UnityEngine;
 
 namespace Sokak.Editor
@@ -17,6 +18,31 @@ namespace Sokak.Editor
             Shot("spawn", new Vector3(-3, 2.2f, -7), new Vector3(8, 0, 0));
             Shot("sahil", new Vector3(-3, 3, 14), new Vector3(10, 0, 0));
             Shot("hall", new Vector3(10, 3, -3), new Vector3(15, 225, 0));
+            Characters();
+        }
+
+        /// <summary>Four avatars in front of the terrace, each posed by a different animator state.</summary>
+        static void Characters()
+        {
+            if (!CharacterAssets.Present) return;
+            var poses = new[] { ("m05", "Move", 0f), ("f01", "Move", 3.4f), ("m14", "Sit", 0f), ("f04", "Wave", 0f) };
+            var made = new System.Collections.Generic.List<GameObject>();
+            for (int i = 0; i < poses.Length; i++)
+            {
+                var (id, state, speed) = poses[i];
+                var go = Object.Instantiate(Resources.Load<GameObject>($"Characters/{id}"));
+                go.transform.SetPositionAndRotation(new Vector3(-6 + i * 1.6f, 0, -6), Quaternion.Euler(0, 180 + (i - 1.5f) * 12, 0));
+                var anim = go.GetComponent<Animator>();
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                anim.Rebind();
+                anim.SetFloat(Sokak.World.Characters.SpeedParam, speed);
+                anim.Play(state, 0, 0.35f);
+                anim.Update(0f);
+                anim.Update(0.4f);
+                made.Add(go);
+            }
+            Shot("characters", new Vector3(-3.6f, 1.5f, -9.6f), new Vector3(8, 0, 0));
+            foreach (var go in made) Object.DestroyImmediate(go);
         }
 
         static void Shot(string name, Vector3 pos, Vector3 euler)

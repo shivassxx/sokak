@@ -2,8 +2,9 @@ using UnityEngine;
 
 namespace Sokak.World
 {
-    /// <summary>M2 placeholder character: a 1.8 m capsule with a nose (facing) and a name plate.
-    /// The realistic avatars replace it in M6.</summary>
+    /// <summary>A player: the realistic avatar (Characters), animated from how fast it moves, whether it
+    /// sits and its emotes, with a name plate and a speech bubble. Without imported avatars (tests) it is
+    /// a 1.8 m capsule with a nose for facing.</summary>
     public class PlayerView : MonoBehaviour
     {
         /// <summary>URP material in Resources (created by ProjectSetup), so it ships in the player build.</summary>
@@ -13,30 +14,27 @@ namespace Sokak.World
         public TextMesh Plate { get; private set; }
         /// <summary>Speech bubble (quick chat, emotes) above the name plate.</summary>
         public TextMesh Bubble { get; private set; }
+        /// <summary>the avatar's animator, null for the capsule</summary>
+        public Animator Anim { get; private set; }
+        /// <summary>at a table, a tavla board or a bench: the chair pose</summary>
+        public bool Seated { get; set; }
         Renderer body;
         float bubbleUntil;
+        Vector3 lastPos;
+        float speed;
 
-        public static PlayerView Create(string name, Color color, bool local = false)
+        public static PlayerView Create(string name, Color color, bool local = false, int avatar = -1)
         {
             var root = new GameObject(local ? "LocalPlayer" : "Player " + name);
             var v = root.AddComponent<PlayerView>();
-            var cap = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            Gone(cap.GetComponent<Collider>());
-            cap.transform.SetParent(root.transform, false);
-            cap.transform.localPosition = new Vector3(0, 0.9f, 0);
-            cap.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
-            v.body = cap.GetComponent<Renderer>();
-            if (baseMaterial == null) baseMaterial = Resources.Load<Material>(MaterialPath);
-            var nose = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Gone(nose.GetComponent<Collider>());
-            nose.transform.SetParent(root.transform, false);
-            nose.transform.localPosition = new Vector3(0, 1.5f, 0.35f);
-            nose.transform.localScale = new Vector3(0.15f, 0.1f, 0.2f);
-            if (baseMaterial != null)
+            var prefab = avatar >= 0 ? Characters.Prefab(avatar) : null;
+            if (prefab != null)
             {
-                v.body.sharedMaterial = baseMaterial;
-                nose.GetComponent<Renderer>().sharedMaterial = baseMaterial;
+                var model = Instantiate(prefab, root.transform, false);
+                model.name = "Avatar";
+                v.Anim = model.GetComponentInChildren<Animator>();
             }
+            else v.Capsule();
             var plate = new GameObject("Name", typeof(TextMesh));
             plate.transform.SetParent(root.transform, false);
             plate.transform.localPosition = new Vector3(0, 2.15f, 0);
@@ -59,6 +57,36 @@ namespace Sokak.World
             v.Bubble.color = new Color(1f, 0.92f, 0.6f);
             bubble.SetActive(false);
             return v;
+        }
+
+        void Capsule()
+        {
+            var cap = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            Gone(cap.GetComponent<Collider>());
+            cap.transform.SetParent(transform, false);
+            cap.transform.localPosition = new Vector3(0, 0.9f, 0);
+            cap.transform.localScale = new Vector3(0.7f, 0.9f, 0.7f);
+            body = cap.GetComponent<Renderer>();
+            if (baseMaterial == null) baseMaterial = Resources.Load<Material>(MaterialPath);
+            var nose = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Gone(nose.GetComponent<Collider>());
+            nose.transform.SetParent(transform, false);
+            nose.transform.localPosition = new Vector3(0, 1.5f, 0.35f);
+            nose.transform.localScale = new Vector3(0.15f, 0.1f, 0.2f);
+            if (baseMaterial != null)
+            {
+                body.sharedMaterial = baseMaterial;
+                nose.GetComponent<Renderer>().sharedMaterial = baseMaterial;
+            }
+        }
+
+        /// <summary>Play an emote (ChatUi.Emotes id) on the avatar.</summary>
+        public void Emote(string e)
+        {
+            var i = Characters.EmoteIndex(e);
+            if (Anim == null || i == 0) return;
+            Anim.SetInteger(Characters.EmoteParam, i);
+            Anim.SetTrigger(Characters.ActTrigger);
         }
 
         static void Gone(Object o)
@@ -89,6 +117,14 @@ namespace Sokak.World
 
         void LateUpdate()
         {
+            if (Anim != null)
+            {
+                var pos = transform.position;
+                speed = Characters.EaseSpeed(speed, Seated ? 0 : Characters.Pace(lastPos, pos, Time.deltaTime), Time.deltaTime);
+                lastPos = pos;
+                Anim.SetFloat(Characters.SpeedParam, speed);
+                Anim.SetBool(Characters.SitParam, Seated);
+            }
             // name plates face the camera
             var cam = Camera.main;
             if (cam != null && Plate.gameObject.activeSelf) Plate.transform.rotation = cam.transform.rotation;

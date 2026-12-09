@@ -53,7 +53,7 @@ namespace Sokak.UI
             Session.Room.OnMessage<IndexedDictionary<string, object>>("emote", m =>
             {
                 var e = m["e"] as string;
-                foreach (var x in Emotes) if (x.id == e) Heard(m["id"] as string, x.bubble);
+                foreach (var x in Emotes) if (x.id == e) { Heard(m["id"] as string, x.bubble); Session.ViewOf(m["id"] as string)?.Emote(e); }
             });
         }
 

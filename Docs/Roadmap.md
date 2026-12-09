@@ -34,5 +34,5 @@ Spec: `Docs/superpowers/specs/2026-12-08-unity-3d-design.md`.
 - [ ] U6 Art and performance.
   - [x] Photo surfaces (Poly Haven CC0) on the world, metre UVs, sunset light, sky, fog, glowing lamps.
   - [x] 60 fps target (iOS defaulted to 30), screen kept awake, one shadow cascade at 1024, no extra realtime lights, SRP Batcher.
-  - [ ] Realistic Rocketbox characters and emote animations (needs the MIT FBX sources downloaded: the web GLBs are meshopt + WebP, which Unity cannot read).
+  - [x] Realistic Rocketbox characters (the 9 web avatars, chosen avatar honoured) with idle/walk/run, sitting and wave/laugh/dance/point emotes.
   - [ ] Gulls, fishing feedback, tea props; App Store metadata.

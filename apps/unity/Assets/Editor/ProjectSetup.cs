@@ -245,6 +245,7 @@ namespace Sokak.Editor
             SetIcon();
             SetupUrp();
             SurfaceAssets.Build();
+            CharacterAssets.Build();
             CharacterMaterial();
             SetInputSystemOnly();
 

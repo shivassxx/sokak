@@ -239,5 +239,6 @@
 - Photo surfaces on the world, metre-UV meshes (`Surfaces.cs`, `SurfaceAssets.cs`), sunset light, sky, fog, glowing lamps.
 - 60 fps target, screen kept awake, mobile URP budget (`Performance.cs`, ProjectSetup).
 - Tests: EditMode 105/105 (new SurfacesTests, PerformanceTests), PlayMode 11/11 (+1 ignored shots).
-- Blocked: realistic characters need a download of the Rocketbox FBX sources (asked the user).
-- Next: characters and animations, gulls/fishing/tea props, App Store metadata, then TestFlight.
+- Characters: the user chose the Rocketbox FBX download; 9 avatars + 8 clips imported (`import-rocketbox.ps1`, `CharacterAssets.cs`, `Characters.cs`), players and bots now show their chosen realistic avatar walking, running, sitting and doing emotes.
+- Tests: EditMode 112/112 (CharacterTests, CharacterAssetsTests), PlayMode 11/11 (+1 ignored).
+- Next: gulls/fishing/tea props, App Store metadata, then TestFlight with U6.
