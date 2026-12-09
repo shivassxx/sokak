@@ -64,8 +64,11 @@ namespace Sokak.Editor
             c.keepOriginalOrientation = true;
             c.lockRootHeightY = true;
             c.keepOriginalPositionY = true;
-            c.lockRootPositionXZ = true;
-            c.keepOriginalPositionXZ = true;
+            // walk/run travel: leave that to the root (dropped, applyRootMotion is off), or the hips
+            // walk off the player's spot and jump back at every loop
+            var travels = state == "Walk" || state == "Run";
+            c.lockRootPositionXZ = !travels;
+            c.keepOriginalPositionXZ = !travels;
             imp.clipAnimations = new[] { c };
             imp.SaveAndReimport();
             return AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().First(a => a.name == state);

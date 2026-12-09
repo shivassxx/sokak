@@ -62,6 +62,37 @@ namespace Sokak.Tests.Editor
             }
         }
 
+        [TestCase(1.5f)]
+        [TestCase(Characters.WalkSpeed)]
+        public void LocomotionStaysInPlace(float speed)
+        {
+            // the server moves the body: a walk cycle that carries the hips forward makes the
+            // character drift off its spot and jump back each time the clip loops
+            if (!CharacterAssets.Present) Assert.Ignore("Rocketbox avatars not imported");
+            var go = Object.Instantiate(Resources.Load<GameObject>($"{Characters.ResourceDir}/{Characters.AvatarIds[0]}"));
+            try
+            {
+                var anim = go.GetComponentInChildren<Animator>();
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                anim.Rebind();
+                anim.SetFloat(Characters.SpeedParam, speed);
+                var hips = anim.GetBoneTransform(HumanBodyBones.Hips);
+                float maxDrift = 0;
+                Vector3? first = null;
+                for (int i = 0; i < 60; i++)
+                {
+                    anim.Update(0.05f);
+                    var p = go.transform.InverseTransformPoint(hips.position);
+                    p.y = 0;
+                    first ??= p;
+                    maxDrift = Mathf.Max(maxDrift, (p - first.Value).magnitude);
+                }
+                Assert.AreEqual(Vector3.zero, go.transform.position, "root motion stays off");
+                Assert.Less(maxDrift, 0.3f, $"speed {speed}: hips travel {maxDrift:0.00} m from the player's spot");
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
         [Test]
         public void MaterialNamesMapToTextureSets()
         {

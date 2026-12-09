@@ -252,3 +252,7 @@
 - Tests: EditMode 125/125 (AchievementsTourTests, remote rebuild), PlayMode 12/12 (+1 ignored shots; new TourTests opens and leaves a free turnuva on the local server).
 - Next: TestFlight build 1007; the user to say what the 1006 recording showed if it is not fixed.
 - Run #7 of `unity-ios-testflight.yml` succeeded: Unity build 1007 (U7: remote avatar fix, Başarımlar, Turnuva) uploaded to TestFlight.
+
+## 2026-12-09: walk cycle drift fix
+- The user reported (1007) the character drifting off and jumping back while walking. Cause: walk/run clips baked their forward travel into the hips. Fixed in `CharacterAssets.SetupClip` (root XZ not baked for Walk/Run); new test `LocomotionStaysInPlace` failed at 1.20/1.94 m before, passes after.
+- Tests: EditMode 127/127, PlayMode 12/12 (+1 ignored). The local server dist had to be rebuilt first (a stale dist gave "refId not found").
